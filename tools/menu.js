@@ -49,7 +49,7 @@ let shown=null;
 async function show(){
   const t=current(), changed=shown!==t;shown=t;menu(false);
   for(const x of tools)$(x.view||'v-'+x.id).hidden=x!==t;
-  $('h').textContent=t.name;$('sub').textContent=t.sub;document.title=t.name+' - 맹글 도구';$('hpic').style.setProperty('--c',t.c);$('hpic').innerHTML=pic(t).replace(/^<span[^>]*>|<\/span>$/g,'');
+  $('h').textContent=t.name;$('sub').textContent=t.sub;document.title=t.name+' - 맹글툴';$('hpic').style.setProperty('--c',t.c);$('hpic').innerHTML=pic(t).replace(/^<span[^>]*>|<\/span>$/g,'');
   document.body.classList.toggle('wide',!!t.wide);
   for(const a of $('links').querySelectorAll('a'))a.hash==='#'+t.id?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current');
   const set=t.set?tools.filter(x=>x.set===t.set):[];$('tabs').hidden=!set.length;
