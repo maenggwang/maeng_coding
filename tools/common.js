@@ -9,7 +9,7 @@ T.el=(tag,props={},...kids)=>{const e=document.createElement(tag);for(const [k,v
 T.html=h=>{const t=document.createElement('template');t.innerHTML=h.trim();return t.content.firstElementChild};
 T.size=b=>b>=1e9?(b/1e9).toFixed(1)+'GB':b>=1e6?Math.round(b/1e6)+'MB':Math.max(1,Math.round(b/1e3))+'KB';
 T.base=n=>n.replace(/\.[^.]+$/,'');
-T.clean=n=>n.replace(/[\\/:*?"<>|\n\r\t]/g,' ').trim();
+T.clean=n=>n.replace(/[\\/:*?"<>|\n\r\t]/g,' ').replace(/ +/g,' ').trim();
 T.title=(names,ext)=>T.base(names[0])+(names.length>1?' 외 '+(names.length-1)+'개':'')+ext;
 T.keep=(k,v)=>{try{if(v===undefined)return localStorage.getItem('tool-'+k);localStorage.setItem('tool-'+k,v)}catch{}return null};
 T.err=(text)=>Object.assign(Error(text),{user:true});

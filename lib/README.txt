@@ -5,3 +5,5 @@ pdf-lib 1.17.1     PDF         MIT          https://github.com/Hopding/pdf-lib
 exceljs 4.4.0      엑셀        MIT          https://github.com/exceljs/exceljs
 xlsx 0.18.5        옛 엑셀 읽기 Apache-2.0   https://github.com/SheetJS/sheetjs
 fflate 0.8.2       압축        MIT          https://github.com/101arrowz/fflate
+
+base.hwpx: 사진대지에 쓰는 빈 한글 문서 틀. python-hwpx(Apache-2.0)의 빈 문서로 만들고 여백과 글자 모양을 고쳤습니다.

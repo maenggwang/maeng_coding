@@ -9,7 +9,7 @@ const tools=[
   icon:'<rect x="2.5" y="6" width="7" height="12" rx="2"/><rect x="14.5" y="6" width="7" height="12" rx="2"/><path d="M12 3v3M12 9.5v3M12 16v5"/>'},
  {id:'merge',view:'vmerge',tab:'합치기',set:'video',group:'영상',name:'영상 합치기',sub:'여러 영상을 순서대로 하나로 이어 붙입니다',c:R,js:video,
   icon:'<rect x="2.5" y="5.5" width="19" height="13" rx="2.5"/><path d="M12 5.5v13M5.5 12h3.6M7.6 10.2 9.4 12l-1.8 1.8M18.5 12h-3.6M16.4 10.2 14.6 12l1.8 1.8"/>'},
- {id:'album',group:'사진',name:'사진대지 만들기',sub:'사진에 날짜와 설명을 붙여 PDF로 만듭니다',c:O,wide:1,js:['lib/pdf-lib.min.js','tools/album.js'],
+ {id:'album',group:'사진',name:'사진대지 만들기',sub:'사진에 날짜와 설명을 붙여 한글이나 PDF로 만듭니다',c:O,wide:1,js:['lib/pdf-lib.min.js','tools/album.js'],
   icon:'<rect x="4" y="2.5" width="16" height="19" rx="2"/><path d="M7 6h10v4.500H7zM7 13.500h10V18H7z"/>'},
  {id:'blur',group:'사진',name:'얼굴 가리기',sub:'사진에서 얼굴을 눌러 모자이크합니다',c:O,wide:1,js:['lib/fflate.js','tools/blur.js'],
   icon:'<circle cx="12" cy="12" r="9.500"/><path d="M6 9h12v4H6zM9 9v4M12 9v4M15 9v4M9.500 16.800h5"/>'},
