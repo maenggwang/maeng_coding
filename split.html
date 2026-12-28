@@ -1,71 +1,92 @@
 <!DOCTYPE html>
 <html lang="ko"><head><meta charset="utf-8">
 <title>영상 나누기</title>
-<meta name="claude:search" content="긴 영상을 정한 시간마다 잘라 여러 파일로 저장하는 한국어 도구. 영상을 고르고 2분, 4분처럼 길이를 정하면 필름 띠에 조각이 보이고, 조각마다 또는 한 번에 저장한다. 노란 바탕에 검은 필름 모양. 동영상 분할기, video splitter, 비디오 자르기.">
+<meta name="claude:search" content="긴 영상을 정한 시간마다 잘라 여러 파일로 저장하는 한국어 도구. 영상을 고르고 2분, 4분처럼 길이를 정하면 조각마다 실제 장면이 보이고, 하나씩 또는 한 번에 저장한다. 산호색 배경 위 흰 카드로 된 앱 모양. 동영상 분할기, video splitter, 비디오 자르기.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Noto+Sans+KR:wght@400;700&display=swap">
+<meta name="theme-color" content="#ff7d6e">
+<meta name="apple-mobile-web-app-title" content="영상 나누기">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#ffd23f,#1b1720);--ink:light-dark(#1b1720,#fff4cf);--card:light-dark(#fff,#2b2533);--soft:light-dark(#5a4a10,#cdbf96);--hot:#d93a24;--film:light-dark(#1b1720,#000)}
+:root{color-scheme:light dark;--sky:light-dark(#ff7d6e,#5b2a3a);--sky2:light-dark(#ffc09a,#2a1a28);--sheet:light-dark(#fff,#211a24);--ink:light-dark(#2b1d2a,#fbeef0);--soft:light-dark(#75636f,#bfa9b5);--fill:light-dark(#f7f0f1,#322834);--line:light-dark(#eadfe2,#453848);--hot:#d9404a;--tint:light-dark(#ffe9e6,#4a2530);--hotink:light-dark(#c22f3b,#ffa9a3)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
-*{box-sizing:border-box;min-width:0}
-[hidden]{display:none!important}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 'Noto Sans KR',sans-serif;overflow-x:clip;word-break:keep-all}
-main{max-width:860px;margin:auto;padding:28px 16px 48px}
-h1{font:400 clamp(36px,8vw,52px)/1.05 'Black Han Sans',sans-serif;margin:0 0 6px}
-h2{font-size:18px;margin:0 0 10px}p{margin:0}
-button,input,.pick{font:700 16px 'Noto Sans KR',sans-serif;min-height:46px;border-radius:12px;border:2px solid var(--ink);background:var(--card);color:var(--ink);padding:0 16px}
-button,.pick{cursor:pointer}button:disabled{opacity:.45;cursor:default}
-.hot{background:var(--hot);border-color:var(--hot);color:#fff}
-:focus-visible,.pick:focus-within{outline:3px solid var(--hot);outline-offset:3px}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+html{background:var(--sky2)}body{margin:0;min-height:100vh;background:linear-gradient(var(--sky),var(--sky2)) fixed;color:var(--ink);font:16px/1.5 'Pretendard Variable',Pretendard,-apple-system,'Apple SD Gothic Neo','Noto Sans KR',sans-serif;overflow-x:clip;word-break:keep-all;letter-spacing:-.01em}
+p,h1,h2{margin:0}h2{font-size:17px;font-weight:700}
+button,input{font-family:inherit;font-size:16px;font-weight:600;line-height:1.2;color:inherit;border:0;border-radius:14px;min-height:48px}
+button{cursor:pointer;transition:transform .12s,background .15s}button:active{transform:scale(.97)}button:disabled{cursor:default;transform:none}
+:focus-visible,#drop:focus-within{outline:3px solid var(--ink);outline-offset:3px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-</style></head><body><main>
-<h1>영상 나누기</h1>
-<p>긴 영상을 정한 길이로 잘라 저장합니다. 영상은 이 기기 밖으로 나가지 않습니다.</p>
+</style></head><body>
 
 <style>
-.film{background:var(--film);margin:22px calc(50% - 50vw);padding:12px max(16px,calc(50vw - 414px))}
-.holes{height:12px;background:repeating-linear-gradient(90deg,#fff4cf 0 14px,transparent 14px 28px);opacity:.85}
-#strip{display:flex;gap:4px;height:150px;margin:12px 0}
-#strip div{flex:1 1 0;display:grid;place-content:center;text-align:center;color:#1b1720;border-radius:6px;overflow:hidden;white-space:nowrap}
-#strip b{font:400 clamp(17px,4.6vw,30px)/1.1 'Black Han Sans',sans-serif}
-#cap{color:#fff4cf;font-size:14px;margin-top:10px;overflow-wrap:anywhere}
+main{max-width:520px;margin:auto;min-height:100vh;display:flex;flex-direction:column}
+header{padding:30px 22px 22px;color:#fff;text-shadow:0 1px 8px #a0303055}
+h1{font-size:34px;font-weight:800;line-height:1.1;letter-spacing:-.03em}
+header p{margin-top:8px;font-weight:600}
+.sheet{flex:1;background:var(--sheet);border-radius:28px 28px 0 0;padding:20px 18px 24px;box-shadow:0 -8px 40px #7a203030}
+@media(min-width:600px){main{padding-block:28px;min-height:0}.sheet{border-radius:28px;padding:26px}header{padding-top:12px}}
 </style>
-<section class="film" aria-label="나뉠 조각"><div class="holes"></div><div id="strip"></div><div class="holes"></div><p id="cap"></p></section>
+<main><header><h1>영상 나누기</h1><p>긴 영상을 원하는 길이로 잘라 저장합니다</p></header>
+<div class="sheet">
 
 <style>
-.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
-.pick{display:inline-flex;align-items:center;position:relative;overflow:hidden}
-.pick input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%}
-section.set{margin-top:26px}
-.row button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
-.row input[type=number]{width:76px;padding:0 10px;text-align:right}
+#drop{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:216px;border-radius:22px;background:var(--tint);text-align:center;cursor:pointer;overflow:hidden}
+#drop svg{width:132px;height:92px;margin-bottom:8px}#drop b{font-size:19px;color:var(--hotink)}#drop small{color:var(--soft);font-size:14px}
+#drop input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
+.has #drop{min-height:48px;flex-direction:row;border-radius:14px;margin-top:12px}.has #drop svg,.has #drop small{display:none}.has #drop b{font-size:16px}
+#film{display:none}.has #film{display:block}
+.has .sheet{display:flex;flex-direction:column}.has #film{order:-2}.has #drop{order:-1}
+#cap{margin-bottom:12px}#cap b{display:block;overflow-wrap:anywhere;font-size:17px}#cap span{color:var(--soft);font-size:14px}
+#strip{display:flex;gap:4px;height:168px;border-radius:20px;overflow-x:auto;scrollbar-width:none}
+#strip div{flex:1 1 0;position:relative;background:#6d5563 center/cover;border-radius:6px;overflow:hidden}
+#strip.many div{flex:0 0 96px}
+#strip div:first-child{border-radius:20px 6px 6px 20px}#strip div:last-child{border-radius:6px 20px 20px 6px}#strip div:only-child{border-radius:20px}
+#strip div::after{content:'';position:absolute;inset:40% 0 0;background:linear-gradient(transparent,#000a)}
+#strip span{position:absolute;z-index:1;left:0;right:0;bottom:10px;text-align:center;color:#fff;font-weight:700;font-size:15px;white-space:nowrap}
 </style>
-<label class="pick hot" id="drop"><span id="picktext">영상 고르기</span><input type="file" id="file" accept="video/*,.mkv,.mov,.mp4,.m4v,.webm,.ts,.mts,.m2ts,.3gp" aria-label="영상 고르기"></label>
-<section class="set"><h2>한 조각의 최대 길이</h2>
-<div class="row" id="presets"></div>
-<div class="row" style="margin-top:10px"><label>직접 입력 <input type="number" id="min" min="0" max="600" inputmode="numeric"> 분</label><label><input type="number" id="sec" min="0" max="59" inputmode="numeric" aria-label="초"> 초</label></div></section>
+<label id="drop"><svg viewBox="0 0 132 92" aria-hidden="true"><g transform="rotate(-7 38 48)"><rect x="8" y="20" width="56" height="58" rx="11" fill="#ff7d6e"/><path d="M8 62 26 44 42 60 52 51 64 62V67a11 11 0 0 1-11 11H19A11 11 0 0 1 8 67Z" fill="#d9404a"/><circle cx="49" cy="35" r="6" fill="#ffe3a6"/></g><g transform="rotate(7 94 48)"><rect x="68" y="20" width="56" height="58" rx="11" fill="#ffb08c"/><path d="m88 38 20 11-20 11z" fill="#fff" stroke="#fff" stroke-width="5" stroke-linejoin="round"/></g><path d="M66 6v80" stroke="#2b1d2a" stroke-width="3" stroke-linecap="round" stroke-dasharray="1 8"/></svg>
+<b id="picktext">영상 고르기</b><small>MP4, MOV, MKV, WebM</small>
+<input type="file" id="file" accept="video/*,.mkv,.mov,.mp4,.m4v,.webm,.ts,.mts,.m2ts,.3gp" aria-label="영상 고르기"></label>
+<section id="film" aria-label="나뉠 조각"><p id="cap"></p><div id="strip"></div></section>
 
 <style>
-#go{width:100%;min-height:56px;font-size:19px;margin-top:22px}
-#msg{margin-top:14px;font-weight:700;overflow-wrap:anywhere}
-progress{width:100%;height:14px;accent-color:var(--hot);margin-top:14px}
-#list{list-style:none;padding:0;margin:20px 0 0}
-#list li{display:flex;gap:12px;align-items:center;background:var(--card);border-radius:12px;padding:10px 12px;margin-top:8px}
-#list span{flex:1;overflow-wrap:anywhere}#list small{display:block;color:var(--soft);font-size:14px}
-details{margin-top:30px;border-top:2px solid var(--ink);padding-top:12px}summary{font-weight:700;cursor:pointer;min-height:44px}
-details p{margin-bottom:10px;max-width:62ch}
+.len{margin-top:26px}
+#presets{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px;background:var(--fill);border-radius:16px;padding:4px;margin-top:10px}
+#presets button{background:none;border-radius:12px;padding:0;color:var(--soft)}
+#presets button[aria-pressed=true]{background:var(--sheet);color:var(--hotink);font-weight:800;box-shadow:0 2px 8px #4a203022}
+#custom{display:flex;align-items:center;gap:8px;margin-top:10px}
+#custom input{width:84px;background:var(--fill);text-align:center;font-size:18px;font-weight:700}
 </style>
-<button class="hot" id="go" disabled>영상을 먼저 골라 주세요</button>
+<section class="len"><h2>한 조각의 길이</h2><div id="presets"></div>
+<div id="custom" hidden><input type="number" id="min" min="0" max="600" inputmode="numeric" aria-label="분"> 분 <input type="number" id="sec" min="0" max="59" inputmode="numeric" aria-label="초"> 초</div></section>
+
+<style>
+#go{position:relative;width:100%;min-height:58px;margin-top:22px;border-radius:18px;font-size:18px;font-weight:700;background:var(--hot);color:#fff;box-shadow:0 8px 20px #d9404a44}
+#go:disabled{background:var(--fill);color:var(--soft);box-shadow:none}
+progress{appearance:none;width:100%;height:8px;border:0;border-radius:9px;overflow:hidden;background:var(--fill);margin-top:16px;display:block}
+progress::-webkit-progress-bar{background:var(--fill)}progress::-webkit-progress-value{background:var(--hot);border-radius:9px}progress::-moz-progress-bar{background:var(--hot)}
+#msg{margin-top:14px;color:var(--soft);font-weight:500;overflow-wrap:anywhere}#msg:empty{display:none}
+#list{list-style:none;padding:0;margin:16px 0 0;display:grid;gap:10px}
+#list li{display:flex;gap:12px;align-items:center;background:var(--fill);border-radius:18px;padding:8px}
+#list i{flex:0 0 74px;height:58px;border-radius:12px;background:#6d5563 center/cover;display:grid;place-items:center;color:#fff;font-style:normal;font-weight:800;text-shadow:0 1px 5px #000b}
+#list span{flex:1;font-weight:700;font-size:15px;overflow-wrap:anywhere;line-height:1.35}#list small{display:block;color:var(--soft);font-weight:500;font-size:14px}
+#list button{flex:none;padding:0 16px;background:var(--tint);color:var(--hotink);min-height:44px}
+#all{width:100%;margin-top:12px;background:var(--ink);color:var(--sheet)}
+details{margin-top:26px;border-top:1px solid var(--line);color:var(--soft);font-size:15px}summary{cursor:pointer;font-weight:600;padding:14px 0;min-height:44px}
+details p{margin-bottom:10px}
+.safe{margin-top:16px;text-align:center;color:var(--soft);font-size:14px}
+</style>
+<div><button id="go" disabled>영상을 먼저 골라 주세요</button>
 <progress id="bar" max="1" value="0" hidden aria-label="진행률"></progress>
 <p id="msg" role="status"></p>
-<div id="done" hidden><ul id="list"></ul><div class="row" style="margin-top:14px"><button class="hot" id="all">모두 저장</button></div></div>
-
+<div id="done" hidden><ul id="list"></ul><button id="all">모두 저장</button></div>
+<p class="safe">영상은 이 기기 밖으로 나가지 않습니다</p>
 <details><summary>알아두실 점</summary>
 <p>조각은 정한 길이보다 0~몇 초 짧을 수 있습니다. 화질을 그대로 두려고 다시 압축하지 않고, 자를 수 있는 가장 가까운 앞 지점에서 자르기 때문입니다.</p>
 <p>MP4, MOV, MKV, WebM, TS 영상을 지원합니다. AVI, WMV, FLV 같은 예전 형식은 자를 수 없습니다.</p>
 <p>촬영 날짜는 원본을 따라갑니다. 원본에 날짜가 없으면 파일 날짜를 씁니다.</p>
-<p>큰 영상은 조각을 만드는 동안 기기에 원본만큼의 빈 공간이 필요합니다. 끝날 때까지 이 화면을 켜 두세요.</p></details>
-</main>
+<p>큰 영상은 조각을 만드는 동안 기기에 원본만큼의 빈 공간이 필요합니다. 끝날 때까지 이 화면을 켜 두세요.</p></details></div>
+</div></main>
 <!-- 영상 처리 라이브러리 mediabunny 1.66.5 (MPL-2.0), 수정하지 않고 포함 -->
 <script>/*!
  * Copyright (c) 2026-present, Vanilagy and contributors
@@ -138,14 +159,35 @@ const time=s=>{s=Math.round(s);const h=Math.floor(s/3600),m=Math.floor(s%3600/60
 const size=b=>b>=1e9?(b/1e9).toFixed(1)+'GB':Math.max(1,Math.round(b/1e6))+'MB';
 const say=t=>$('msg').textContent=t;
 
-function strip(lens,cap){
-  const shown=lens.length>12?lens.slice(0,12):lens;
-  $('strip').replaceChildren(...shown.map((l,i)=>{const d=document.createElement('div'),b=document.createElement('b');d.style.flexGrow=l;d.style.background=tint[i%5];d.title=time(l);
-    b.textContent=shown.length>5?i+1:time(l);d.append(b);return d}));
-  $('cap').textContent=cap+(lens.length>12?' (앞의 12개만 표시)':'');
+let pics=[], custom=!sizes.includes(limit/60);
+function strip(lens,name,info){
+  document.body.classList.add('has');pics=[];
+  $('strip').className=lens.length>5?'many':'';
+  $('strip').replaceChildren(...lens.map(l=>{const d=document.createElement('div'),t=document.createElement('span');if(lens.length<=5)d.style.flexGrow=Math.max(l,Math.max(...lens)/3);t.textContent=l?time(l):'';d.append(t);return d}));
+  const n=document.createElement('b'),t=document.createElement('span');n.textContent=name;t.textContent=info;$('cap').replaceChildren(n,t);
+}
+/* 조각마다 첫 장면을 뽑아 보여 준다. 브라우저가 재생 못 하는 영상이면 단색으로 둔다 */
+async function frames(file,starts,alive){
+  const v=document.createElement('video'),url=URL.createObjectURL(file),c=document.createElement('canvas');
+  const wait=(ev,ms)=>new Promise((ok,no)=>{const t=setTimeout(()=>no(Error('timeout')),ms);v.addEventListener(ev,()=>{clearTimeout(t);ok()},{once:true});v.addEventListener('error',()=>{clearTimeout(t);no(Error('video'))},{once:true})});
+  v.muted=true;v.playsInline=true;v.preload='auto';
+  try{
+    const ready=wait('loadeddata',8000);v.src=url;v.load();await ready;
+    const k=Math.min(1,480/Math.max(v.videoWidth,v.videoHeight));c.width=v.videoWidth*k;c.height=v.videoHeight*k;
+    for(let i=0;i<Math.min(starts.length,24);i++){
+      if(!alive())break;
+      const s=wait('seeked',5000);v.currentTime=starts[i]+.3;await s;if(!alive())break;
+      c.getContext('2d').drawImage(v,0,0,c.width,c.height);
+      pics[i]='url('+c.toDataURL('image/jpeg',.75)+')';
+      const d=$('strip').children[i];if(d)d.style.backgroundImage=pics[i];if(parts[i]?.pic)parts[i].pic.style.backgroundImage=pics[i];
+    }
+  }catch(e){console.warn('미리보기 없음',e.message)}
+  v.removeAttribute('src');v.load();URL.revokeObjectURL(url);
 }
 function controls(){
-  $('presets').replaceChildren(...sizes.map(m=>{const b=document.createElement('button');b.textContent=m+'분';b.setAttribute('aria-pressed',limit===m*60);b.disabled=busy;b.onclick=()=>setLimit(m*60);return b}));
+  const chip=(t,on,f)=>{const b=document.createElement('button');b.textContent=t;b.setAttribute('aria-pressed',on);b.disabled=busy;b.onclick=f;return b};
+  $('presets').replaceChildren(...sizes.map(m=>chip(m+'분',!custom&&limit===m*60,()=>{custom=false;setLimit(m*60)})),chip('직접',custom,()=>{custom=true;controls();$('min').focus()}));
+  $('custom').hidden=!custom;
   for(const [i,v] of [['min',Math.floor(limit/60)],['sec',limit%60]]){if(document.activeElement!==$(i))$(i).value=v;$(i).disabled=busy}
   $('file').disabled=busy;
 }
@@ -201,18 +243,19 @@ async function findCuts(s,max,alive,opt={verifyKeyPackets:true}){
 }
 async function plan(){
   const me=++turn; cuts=null;
-  if(!src){const n=Math.ceil(300/limit);strip(Array.from({length:n},(_,i)=>Math.min(limit,300-i*limit)),'예시: 5분 영상은 '+n+'개로 나뉩니다');return}
+  if(!src)return;
   $('go').disabled=true;$('go').textContent='자를 지점을 찾는 중';
   try{
     const ok=()=>me===turn;let k;try{k=await findCuts(src,limit,ok)}catch(e){if(e.kind)throw e;k=await findCuts(src,limit,ok,{})} if(!k||me!==turn)return;
     cuts=k; const lens=k.map((x,i)=>(k[i+1]?.timestamp??src.end)-x.timestamp);
-    strip(lens,src.file.name+' · '+time(src.end-k[0].timestamp)+' · '+size(src.file.size));
+    strip(lens,src.file.name,time(src.end-k[0].timestamp)+' · '+size(src.file.size)+' · '+k.length+'조각');
+    frames(src.file,k.map(x=>x.timestamp-k[0].timestamp),()=>me===turn);
     $('go').disabled=k.length<2;$('go').textContent=k.length<2?'이미 정한 길이보다 짧습니다':k.length+'개로 나누기';
     say(lens.some(l=>l>limit+.5)?'이 영상은 자를 수 있는 지점이 드물어 일부 조각이 정한 길이보다 깁니다.':src.lost?'이 영상의 소리 형식은 지원하지 않아 소리 없이 저장됩니다.':'');
   }catch(e){console.error(e);if(me===turn)fail(e)}
 }
 function fail(e){
-  $('go').disabled=true;$('go').textContent='다른 영상을 골라 주세요';
+  $('go').disabled=true;$('go').textContent='나눌 수 없는 영상입니다';$('picktext').textContent='다른 영상 고르기';
   const f=e.file||src?.file, t={novideo:'이 파일에는 영상이 없습니다.',codec:'파일은 읽었지만, 안에 든 영상의 압축 방식을 지원하지 않습니다.',format:'영상 파일로 알아볼 수 없습니다. 이름만 MP4이거나 파일이 손상되었을 수 있습니다.'}[e.kind]||'기기에서 파일을 읽지 못했습니다. 클라우드에만 있는 영상이면 기기에 내려받고, Claude 앱이라면 크롬에서 이 페이지를 열어 다시 해 보세요.';
   say(t);const d=document.createElement('small');d.style.cssText='display:block;font-weight:400;margin-top:6px';
   d.textContent='원인 확인용: '+[e.kind||'기타',e.why||e.message,f&&(f.type||'종류 없음')+', '+f.size.toLocaleString()+'바이트'].filter(Boolean).join(' / ');$('msg').append(d);
@@ -221,7 +264,7 @@ async function load(file){
   if(!file||busy)return;
   clearParts();turn++;src?.input.dispose?.();src=null;cuts=null;say('');$('go').disabled=true;$('go').textContent='영상을 읽는 중';
   const me=++loads;
-  try{const s=await open(file);if(me!==loads)return;src=s;$('picktext').textContent='다른 영상 고르기';await plan()}catch(e){if(me!==loads)return;console.error(e);strip([1],file.name);$('strip').textContent='';e.file=file;fail(e)}
+  try{const s=await open(file);if(me!==loads)return;src=s;$('picktext').textContent='다른 영상 고르기';await plan()}catch(e){if(me!==loads)return;console.error(e);strip([0],file.name,size(file.size));e.file=file;fail(e)}
 }
 /* 출력 조각을 Blob으로 모은다. 메모리에 한 덩어리로 쥐지 않아 큰 영상도 버틴다 */
 function sink(){
@@ -273,8 +316,8 @@ $('go').onclick=async()=>{
   busy=false;lock?.release?.();$('bar').hidden=true;$('go').textContent=cuts.length+'개로 나누기';controls();
 };
 function render(){
-  $('list').replaceChildren(...parts.map(p=>{const li=document.createElement('li'),s=document.createElement('span'),m=document.createElement('small'),b=document.createElement('button');
-    s.textContent=p.name;m.textContent=(parts.indexOf(p)+1)+'/'+parts.length+' · '+time(p.len)+' · '+size(p.blob.size);s.append(m);b.textContent='저장';b.setAttribute('aria-label',p.name+' 저장');b.onclick=()=>save(p);p.b=b;li.append(s,b);return li}));
+  $('list').replaceChildren(...parts.map((p,i)=>{const li=document.createElement('li'),n=document.createElement('i'),s=document.createElement('span'),m=document.createElement('small'),b=document.createElement('button');
+    n.textContent=(i+1)+'/'+parts.length;if(pics[i])n.style.backgroundImage=pics[i];p.pic=n;s.textContent=p.name;m.textContent=time(p.len)+' · '+size(p.blob.size);s.append(m);b.textContent='저장';b.setAttribute('aria-label',p.name+' 저장');b.onclick=()=>save(p);p.b=b;li.append(n,s,b);return li}));
   $('done').hidden=false;
 }
 /* 아이폰: 내려받기는 '파일' 앱으로 가므로 공유 창을 띄워 '비디오 저장'으로 사진 앱에 넣는다 */
