@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>쓱싹집밥</title>
+<title>맹글 집밥</title>
 <meta name="description" content="냉장·냉동·실온 칸에 있는 재료로 오늘의 집밥을 골라 드려요. 유튜브 요리 영상을 레시피로 정리하고 모자란 재료도 알려 드려요.">
-<meta property="og:title" content="쓱싹집밥"><meta property="og:description" content="우리 집 냉장고 재료로 오늘의 집밥을 골라 드려요">
-<meta name="theme-color" content="#e2492f"><meta name="apple-mobile-web-app-title" content="쓱싹집밥"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-180.png">
+<meta property="og:title" content="맹글 집밥"><meta property="og:description" content="우리 집 냉장고 재료로 오늘의 집밥을 골라 드려요">
+<meta name="theme-color" content="#e2492f"><meta name="apple-mobile-web-app-title" content="맹글 집밥"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-180.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
@@ -49,7 +49,7 @@ header p{margin:4px 0 0;color:var(--mute);font-size:14px}
 <header class="wrap">
   <div class="row">
     <div>
-      <h1>쓱싹집밥</h1>
+      <h1>맹글 집밥</h1>
       <p>재료를 고르면 오늘의 집밥을 골라 드려요</p>
     </div>
     <div class="hr"><span id="sync">이 기기에 저장</span><button class="gear" data-set aria-label="설정"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2.200"/><circle cx="9" cy="17" r="2.200"/></svg></button></div>
@@ -971,7 +971,7 @@ function settings(){
   '<p class="safe">키는 이 브라우저에만 저장되고 구글에만 보내요. 함께 쓰는 컴퓨터에서는 넣지 마세요. 결제를 연결하지 않은 키를 쓰면 요금이 나오지 않아요. 무료로 쓰면 보낸 내용이 구글의 제품 개선에 쓰일 수 있어요.</p></div><div class="acts"><button class="btn" data-close>닫기</button></div>');
 }
 function backupOut(){
-  const b=new Blob([JSON.stringify({app:'kankan',v:1,date:today(),items,hist,vids})],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='쓱싹집밥_백업_'+today()+'.json';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),6e4);
+  const b=new Blob([JSON.stringify({app:'kankan',v:1,date:today(),items,hist,vids})],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='맹글집밥_백업_'+today()+'.json';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),6e4);
 }
 let incoming=null;
 async function backupIn(f){
@@ -982,7 +982,7 @@ async function backupIn(f){
       hist:(j.hist||[]).filter(r=>r&&r.name&&ok(r.id)).map(r=>({id:String(r.id),ts:+r.ts||0,date:str(r.date,20),name:str(r.name,60),used:(r.used||[]).map(x=>str(x,30)),subs:(r.subs||[]).map(s=>({from:str(s.from,30),to:str(s.to,30)})),star:Math.min(5,Math.max(0,+r.star||0)),photo:/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(r.photo||'')?r.photo:''})),
       vids:(j.vids||[]).filter(v=>v&&ok(v.id)&&Array.isArray(v.ings)&&Array.isArray(v.steps)).map(v=>({id:String(v.id),ts:+v.ts||0,vid:/^[\w-]{11}$/.test(v.vid||'')?v.vid:'',title:str(v.title,50),serv:str(v.serv,20),min:+v.min||0,ings:v.ings.map(x=>({name:str(x.name,30),raw:str(x.raw,40),amt:str(x.amt,60),k:['req','opt','sea'].includes(x.k)?x.k:'req'})),steps:v.steps.map(x=>({x:str(x.x,400),u:(x.u||[]).map(y=>str(y,30)),at:+x.at||0})),tips:(v.tips||[]).map(t=>str(t,200))}))};
     sheet('<h3>불러올까요?</h3><p>재료 '+incoming.items.length+'개, 요리 기록 '+incoming.hist.length+'개, 영상 레시피 '+incoming.vids.length+'개가 들어 있어요.</p><p class="cat">합치면 지금 있는 것에 더해지고, 바꾸면 지금 있는 것이 지워져요.</p><div class="acts"><button class="btn" data-bmerge>합치기</button><button class="btn ghost" data-bswap>통째로 바꾸기</button><button class="btn ghost" data-close>취소</button></div>');
-  }catch(e){toast('쓱싹집밥에서 저장한 백업 파일이 아니에요')}
+  }catch(e){toast('맹글 집밥에서 저장한 백업 파일이 아니에요')}
 }
 function applyIn(swap){
   if(!incoming)return;const m=(a,b)=>swap?b:[...a.filter(x=>!b.some(y=>y.id===x.id)),...b];
