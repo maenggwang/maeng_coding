@@ -1,0 +1,7 @@
+이 폴더는 다른 사람이 만들어 공개한 라이브러리입니다. 수정하지 않고 그대로 씁니다.
+
+mediabunny 1.66.5  영상        MPL-2.0      https://github.com/Vanilagy/mediabunny
+pdf-lib 1.17.1     PDF         MIT          https://github.com/Hopding/pdf-lib
+exceljs 4.4.0      엑셀        MIT          https://github.com/exceljs/exceljs
+xlsx 0.18.5        옛 엑셀 읽기 Apache-2.0   https://github.com/SheetJS/sheetjs
+fflate 0.8.2       압축        MIT          https://github.com/101arrowz/fflate

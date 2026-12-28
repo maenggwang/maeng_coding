@@ -1,0 +1,64 @@
+/* 왼쪽 메뉴와 도구 전환. 새 도구는 아래 목록에 한 줄 추가하면 메뉴에 나타난다 */
+'use strict';
+{
+const $=i=>document.getElementById(i), V=document.currentScript.src.split('?')[1]||'';
+const R='#e0564f', O='#d0702a', P='#75486a';           // 영상, 사진, 문서의 색
+const video=['lib/mediabunny.js','tools/video.js'], pdf=['lib/pdf-lib.min.js','lib/fflate.js','tools/pdf.js'];
+const tools=[
+ {id:'split',view:'vsplit',tab:'나누기',set:'video',group:'영상',name:'영상 나누기',sub:'긴 영상을 원하는 길이로 잘라 저장합니다',c:R,js:video,
+  icon:'<rect x="2.5" y="6" width="7" height="12" rx="2"/><rect x="14.5" y="6" width="7" height="12" rx="2"/><path d="M12 3v3M12 9.5v3M12 16v5"/>'},
+ {id:'merge',view:'vmerge',tab:'합치기',set:'video',group:'영상',name:'영상 합치기',sub:'여러 영상을 순서대로 하나로 이어 붙입니다',c:R,js:video,
+  icon:'<rect x="2.5" y="5.5" width="19" height="13" rx="2.5"/><path d="M12 5.5v13M5.5 12h3.6M7.6 10.2 9.4 12l-1.8 1.8M18.5 12h-3.6M16.4 10.2 14.6 12l1.8 1.8"/>'},
+ {id:'album',group:'사진',name:'사진대지 만들기',sub:'사진에 날짜와 설명을 붙여 PDF로 만듭니다',c:O,wide:1,js:['lib/pdf-lib.min.js','tools/album.js'],
+  icon:'<rect x="4" y="2.5" width="16" height="19" rx="2"/><path d="M7 6h10v4.500H7zM7 13.500h10V18H7z"/>'},
+ {id:'blur',group:'사진',name:'얼굴 가리기',sub:'사진에서 얼굴을 눌러 모자이크합니다',c:O,wide:1,js:['lib/fflate.js','tools/blur.js'],
+  icon:'<circle cx="12" cy="12" r="9.500"/><path d="M6 9h12v4H6zM9 9v4M12 9v4M15 9v4M9.500 16.800h5"/>'},
+ {id:'stamp',group:'사진',name:'직인 배경 지우기',sub:'종이에 찍은 도장이나 서명을 투명 이미지로 만듭니다',c:O,wide:1,js:['tools/stamp.js'],
+  icon:'<path d="M9 2.500h6v3c0 2-1.200 2.800-1.200 5H18a1 1 0 0 1 1 1V16H5v-4.500a1 1 0 0 1 1-1h4.200c0-2.200-1.200-3-1.200-5zM5 20.500h14"/>'},
+ {id:'pdf',tab:'합치기',set:'pdf',group:'문서',name:'PDF 합치기',sub:'PDF와 사진을 순서대로 한 파일로 묶습니다',c:P,js:pdf,
+  icon:'<path d="M8 2.500h7l5 5V19a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2V4.500a2 2 0 0 1 2-2zM15 2.500v5h5M13 11v6M10 14h6"/>'},
+ {id:'pdfcut',tab:'나누기',set:'pdf',group:'문서',name:'PDF 나누기',sub:'필요한 쪽만 뽑거나 여러 파일로 나눕니다',c:P,js:pdf,
+  icon:'<path d="M5 9V4.500a2 2 0 0 1 2-2h7l5 5V9M14 2.500v5h5M5 15v4a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-4M2.500 12h3M8.500 12h3M14.500 12h3"/>'},
+ {id:'excel',group:'문서',name:'엑셀 합치기',sub:'여러 엑셀 파일을 하나로 모읍니다',c:P,js:['lib/exceljs.min.js','tools/excel.js'],
+  icon:'<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9.300h18M3 14.600h18M9 4v16M15 4v16"/>'},
+ {id:'hwpx',group:'문서',name:'한글 합치기',sub:'한글(hwpx) 문서를 순서대로 한 파일로 묶습니다',c:P,js:['lib/fflate.js','tools/hwpx.js'],
+  icon:'<path d="M7 2.500h7l5 5V19a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V4.500a2 2 0 0 1 2-2zM14 2.500v5h5M8.500 11h4M8.200 13.200h4.600M15.500 10.500v5.500M15.500 13h1.700"/><circle cx="10.500" cy="16.200" r="1.500"/>'},
+];
+const pic=t=>'<span class="pic" style="--c:'+t.c+'"><svg viewBox="0 0 24 24" aria-hidden="true">'+t.icon+'</svg></span>';
+T.pic=id=>pic(tools.find(t=>t.id===id));
+const current=()=>tools.find(t=>'#'+t.id===location.hash)||tools[0];
+
+$('links').innerHTML=[...new Set(tools.map(t=>t.group))].map(g=>'<h3>'+g+'</h3>'+tools.filter(t=>t.group===g).map(t=>'<a href="#'+t.id+'">'+pic(t)+t.name+'</a>').join('')).join('');
+$('more').innerHTML=tools.filter(t=>!t.view).map(t=>'<div class="tool" id="v-'+t.id+'" hidden></div>').join('');
+
+let shown=null;
+async function show(){
+  const t=current(), changed=shown!==t;shown=t;menu(false);
+  for(const x of tools)$(x.view||'v-'+x.id).hidden=x!==t;
+  $('h').textContent=t.name;$('sub').textContent=t.sub;document.title=t.name;$('hpic').style.setProperty('--c',t.c);$('hpic').innerHTML=pic(t).replace(/^<span[^>]*>|<\/span>$/g,'');
+  document.body.classList.toggle('wide',!!t.wide);
+  for(const a of $('links').querySelectorAll('a'))a.hash==='#'+t.id?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current');
+  const set=t.set?tools.filter(x=>x.set===t.set):[];$('tabs').hidden=!set.length;
+  $('tabs').innerHTML=set.map(x=>'<a href="#'+x.id+'"'+(x===t?' aria-current="page"':'')+'>'+x.tab+'</a>').join('');
+  if(changed)scrollTo(0,0);
+  const box=$(t.view||'v-'+t.id);
+  if(!t.view&&!box.children.length&&!box.textContent)box.textContent='불러오는 중';
+  try{for(const f of t.js)await T.load(f+(V?'?'+V:''))}
+  catch(e){console.error(e);(t.view?$(t.id==='split'?'msg':'mmsg'):box).textContent='도구를 불러오지 못했습니다. 인터넷 연결을 확인하고 새로고침해 주세요.';return}
+  if(T.make[t.id]){const f=T.make[t.id];delete T.make[t.id];box.textContent='';f(box)}
+}
+function menu(on){$('side').classList.toggle('on',on);$('side').setAttribute('aria-hidden',!on);$('menu').setAttribute('aria-expanded',on);if(on)($('links').querySelector('[aria-current]')||$('shut')).focus()}
+$('menu').onclick=()=>menu(true);$('shut').onclick=$('shade').onclick=()=>{menu(false);$('menu').focus()};
+$('links').onclick=e=>{if(e.target.closest('a'))menu(false)};
+addEventListener('keydown',e=>{if(!$('side').classList.contains('on'))return;
+  if(e.key==='Escape'){menu(false);$('menu').focus()}
+  if(e.key==='Tab'){const f=[...$('panel').querySelectorAll('a,button')],i=f.indexOf(document.activeElement);if(e.shiftKey?i<=0:i===f.length-1){e.preventDefault();f[e.shiftKey?f.length-1:0].focus()}}});
+addEventListener('hashchange',show);
+
+/* 파일을 화면 아무 데나 놓으면 지금 열린 도구가 받는다 */
+const drag=on=>document.body.classList.toggle('drag',on&&!T.busy[current().id]?.());
+addEventListener('dragover',e=>{e.preventDefault();if([...e.dataTransfer.types].includes('Files'))drag(true)});
+addEventListener('dragleave',e=>{if(!e.relatedTarget)drag(false)});
+addEventListener('drop',e=>{e.preventDefault();drag(false);const f=[...e.dataTransfer.files],id=current().id;if(f.length&&!T.busy[id]?.())T.drop[id]?.(f)});
+show();
+}
