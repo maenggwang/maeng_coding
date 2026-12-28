@@ -97,6 +97,9 @@ details p{margin-bottom:10px}
 <style>
 #mdrop.small{min-height:52px;flex-direction:row;border-radius:14px;margin-top:10px}#mdrop.small svg,#mdrop.small small{display:none}#mdrop.small b{font-size:16px}
 #vmerge{display:flex;flex-direction:column}#items{margin:0}#items:empty{display:none}#items:not(:empty){order:-1}
+#hint{color:var(--soft);font-size:14px;text-align:center;margin-top:10px;order:-1}
+@media(hover:hover) and (pointer:fine){#items.sort li{cursor:grab;user-select:none}#items.moving li{transition:transform .15s}#items.moving,#items.moving li,#items.moving button{cursor:grabbing!important}}
+#items li.held{position:relative;z-index:2;transition:none!important;box-shadow:0 10px 28px #4a203055;outline:2px solid var(--hot)}
 .rows .mv{display:flex;gap:2px;flex:none}.rows .mv button{width:44px;padding:0;background:none;display:grid;place-items:center}.rows .mv button:disabled{opacity:.25}
 .mv svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
 </style>
@@ -104,7 +107,7 @@ details p{margin-bottom:10px}
 <label id="mdrop"><svg viewBox="0 0 132 92" aria-hidden="true"><rect x="14" y="20" width="56" height="58" rx="11" fill="#ff7d6e"/><path d="M14 62 32 44 48 60 58 51 70 64V67a11 11 0 0 1-11 11H25A11 11 0 0 1 14 67Z" fill="#d9404a"/><circle cx="53" cy="35" r="6" fill="#ffe3a6"/><rect x="62" y="20" width="56" height="58" rx="11" fill="#ffb08c"/><path d="m82 38 20 11-20 11z" fill="#fff" stroke="#fff" stroke-width="5" stroke-linejoin="round"/></svg>
 <b id="mpick">영상 여러 개 고르기</b><small class="pc">또는 영상들을 이 화면에 끌어다 놓으세요</small><small>올린 순서대로 합쳐집니다</small>
 <input type="file" id="mfile" multiple accept="video/*,.mkv,.mov,.mp4,.m4v,.webm,.ts,.mts,.m2ts,.3gp" aria-label="합칠 영상 고르기"></label>
-<ul id="items" class="rows"></ul>
+<ul id="items" class="rows"></ul><p id="hint" class="pc" hidden>영상을 끌어서 순서를 바꿀 수 있습니다</p>
 <div><button id="mgo" disabled>영상을 2개 이상 골라 주세요</button>
 <progress id="mbar" max="1" value="0" hidden aria-label="진행률"></progress>
 <p id="mmsg" role="status"></p><ul id="mlist" class="rows"></ul>
@@ -377,7 +380,7 @@ addEventListener('drop',e=>{e.preventDefault();drag(false);if(merging())add(e.da
 
 /* ---------- 합치기 ---------- */
 const merging=()=>location.hash==='#merge';
-let items=[], mbusy=false, mstop=false, mres=null, shots=Promise.resolve(), reading=Promise.resolve();
+let held=null, items=[], mbusy=false, mstop=false, mres=null, shots=Promise.resolve(), reading=Promise.resolve();
 const msay=t=>$('mmsg').textContent=t;
 function tab(){
   const m=merging();$('vsplit').hidden=m;$('vmerge').hidden=!m;
@@ -386,6 +389,7 @@ function tab(){
 }
 const icon=d=>'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+d+'"/></svg>';
 function show(){
+  if(held){held.late=true;return}
   const ok=items.filter(x=>x.s), wait=items.length-ok.length;
   $('items').replaceChildren(...items.map((x,i)=>{
     const {li,n}=row(i+1,x.pic,x.file.name,x.s?time(x.s.end-x.s.first.timestamp)+' · '+size(x.file.size):'읽는 중'),mv=document.createElement('div');mv.className='mv';x.n=n;
@@ -394,10 +398,22 @@ function show(){
     else if(items.length>1)btn('M12 5v14M6 13l6 6 6-6','아래로',false,()=>{items.splice(1,0,...items.splice(0,1));changed()});
     btn('M6 6l12 12M18 6 6 18','빼기',false,()=>{items.splice(i,1);x.s?.input.dispose?.();changed()});
     li.append(mv);return li}));
+  $('items').classList.toggle('sort',items.length>1&&!mbusy);$('hint').hidden=items.length<2||mbusy;
   $('mdrop').className=items.length?'small':'';$('mpick').textContent=items.length?'영상 더 넣기':'영상 여러 개 고르기';$('mfile').disabled=mbusy;
   $('mgo').disabled=!mbusy&&(wait>0||ok.length<2);
   $('mgo').textContent=mbusy?'멈추기':wait?'영상을 읽는 중':ok.length<2?'영상을 2개 이상 골라 주세요':ok.length+'개 합치기';
 }
+/* PC: 마우스로 줄을 끌어 순서를 바꾼다. 폰은 화살표를 쓴다 */
+$('items').onpointerdown=e=>{
+  const li=e.target.closest('li');if(e.pointerType!=='mouse'||e.button||!li||mbusy||held||items.length<2||e.target.closest('button'))return;
+  const all=[...$('items').children],from=all.indexOf(li),y0=e.pageY,mid=all.map(x=>{const b=x.getBoundingClientRect();return b.top+scrollY+b.height/2}),gap=li.offsetHeight+10;let to=from;
+  const move=e=>{const d=e.pageY-y0;if(!held){if(Math.abs(d)<5)return;held={};$('items').classList.add('moving');li.classList.add('held')}
+    const at=mid[from]+d;to=mid.filter((m,i)=>i!==from&&m<at).length;
+    li.style.transform='translateY('+d+'px)';all.forEach((x,i)=>{if(i!==from)x.style.transform=i>from&&i<=to?'translateY(-'+gap+'px)':i<from&&i>=to?'translateY('+gap+'px)':''})};
+  const end=e=>{removeEventListener('pointermove',move);removeEventListener('pointerup',end);removeEventListener('pointercancel',end);if(!held)return;
+    held=null;$('items').classList.remove('moving');if(e.type==='pointerup'&&to!==from){items.splice(to,0,...items.splice(from,1));changed()}else show()};
+  addEventListener('pointermove',move);addEventListener('pointerup',end);addEventListener('pointercancel',end);
+};
 function changed(){
   mres=null;$('mlist').replaceChildren();show();
   const ok=items.filter(x=>x.s).map(x=>x.s);
