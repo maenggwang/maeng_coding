@@ -2,17 +2,23 @@
 'use strict';
 {
 const $=i=>document.getElementById(i), V=document.currentScript.src.split('?')[1]||'';
-const R='#e0564f', O='#d0702a', P='#75486a', S='#2c7075';           // 영상, 사진, 문서, 직인의 색
+const R='#e0564f', O='#d0702a', P='#75486a', S='#2c7075', G='#4a5fb0';           // 영상, 사진, 문서, 직인, 소리의 색
 const video=['lib/mediabunny.js','tools/video.js'], pdf=['lib/pdf-lib.min.js','lib/fflate.js','tools/pdf.js'];
 const tools=[
  {id:'split',view:'vsplit',tab:'나누기',set:'video',group:'영상',name:'영상 나누기',sub:'긴 영상을 원하는 길이로 잘라 저장합니다',c:R,js:video,
   icon:'<rect x="2.5" y="6" width="7" height="12" rx="2"/><rect x="14.5" y="6" width="7" height="12" rx="2"/><path d="M12 3v3M12 9.5v3M12 16v5"/>'},
  {id:'merge',view:'vmerge',tab:'합치기',set:'video',group:'영상',name:'영상 합치기',sub:'여러 영상을 순서대로 하나로 이어 붙입니다',c:R,js:video,
   icon:'<rect x="2.5" y="5.5" width="19" height="13" rx="2.5"/><path d="M12 5.5v13M5.5 12h3.6M7.6 10.2 9.4 12l-1.8 1.8M18.5 12h-3.6M16.4 10.2 14.6 12l1.8 1.8"/>'},
+ {id:'edit',tab:'다듬기',set:'video',group:'영상',name:'영상 다듬기',sub:'필요한 부분만 남기고, 돌리고, 용량을 줄입니다',c:R,js:['lib/mediabunny.js','lib/fflate.js','tools/edit.js'],
+  icon:'<circle cx="6" cy="6.500" r="2.800"/><circle cx="6" cy="17.500" r="2.800"/><path d="M8.300 8.200 20 18M8.300 15.800 20 6"/>'},
+ {id:'audio',group:'소리',name:'소리 자르기',sub:'녹음을 자르고 나누거나, 영상에서 소리만 뽑습니다',c:G,js:['lib/mediabunny.js','lib/fflate.js','tools/audio.js'],
+  icon:'<path d="M3.500 10v4M7.200 6.500v11M11 3.500v17M14.800 8v8M18.500 5.500v13M21.500 10.500v3"/>'},
  {id:'album',group:'사진',name:'사진대지 만들기',sub:'사진에 날짜와 설명을 붙여 한글이나 PDF로 만듭니다',c:O,wide:1,js:['lib/pdf-lib.min.js','tools/album.js'],
   icon:'<rect x="4" y="2.5" width="16" height="19" rx="2"/><path d="M7 6h10v4.500H7zM7 13.500h10V18H7z"/>'},
  {id:'blur',group:'사진',name:'얼굴 가리기',sub:'사진에서 얼굴을 눌러 모자이크합니다',c:O,wide:1,js:['lib/fflate.js','tools/blur.js'],
   icon:'<circle cx="12" cy="12" r="9.500"/><path d="M6 9h12v4H6zM9 9v4M12 9v4M15 9v4M9.500 16.800h5"/>'},
+ {id:'photo',group:'사진',name:'사진 줄이기·변환',sub:'여러 장의 용량을 줄이고 HEIC를 JPG로 바꿉니다',c:O,js:['lib/fflate.js','tools/photo.js'],
+  icon:'<rect x="2.500" y="2.500" width="19" height="19" rx="2.500"/><path d="M9.500 6v3.500H6M14.500 18v-3.500H18M9.500 9.500 5.500 5.500M14.500 14.500l4 4"/>'},
  {id:'seal',tab:'만들기',set:'stamp',group:'직인',name:'직인 만들기',sub:'이름을 적고 견본을 보며 도장을 만듭니다',c:S,wide:1,js:['tools/seal.js'],
   icon:'<path d="M9 2.500h6v3c0 2-1.200 2.800-1.200 5H18a1 1 0 0 1 1 1V16H5v-4.500a1 1 0 0 1 1-1h4.200c0-2.200-1.200-3-1.200-5zM5 20.500h14"/>'},
  {id:'stamp',tab:'배경 지우기',set:'stamp',group:'직인',name:'직인 배경 지우기',sub:'종이에 찍은 도장이나 서명을 투명 이미지로 만듭니다',c:S,wide:1,js:['tools/stamp.js'],
@@ -21,6 +27,12 @@ const tools=[
   icon:'<path d="M8 2.500h7l5 5V19a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2V4.500a2 2 0 0 1 2-2zM15 2.500v5h5M13 11v6M10 14h6"/>'},
  {id:'pdfcut',tab:'나누기',set:'pdf',group:'문서',name:'PDF 나누기',sub:'필요한 쪽만 뽑거나 여러 파일로 나눕니다',c:P,js:pdf,
   icon:'<path d="M5 9V4.500a2 2 0 0 1 2-2h7l5 5V9M14 2.500v5h5M5 15v4a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-4M2.500 12h3M8.500 12h3M14.500 12h3"/>'},
+ {id:'pdfpages',tab:'쪽 정리',set:'pdf',group:'문서',name:'PDF 쪽 정리',sub:'쪽을 돌리고, 빼고, 순서를 바꾸고, 번호를 넣습니다',c:P,wide:1,js:['lib/pdf-lib.min.js','lib/fflate.js','tools/pages.js'],
+  icon:'<rect x="3" y="3" width="7.500" height="10" rx="1.500"/><rect x="13.500" y="11" width="7.500" height="10" rx="1.500"/><path d="M14 4.500h3a2 2 0 0 1 2 2V8M17 6.300 19 8.300l2-2M10 19.500H7a2 2 0 0 1-2-2V16M3 17.700l2-2 2 2"/>'},
+ {id:'pdfimg',tab:'사진으로',set:'pdf',group:'문서',name:'PDF를 사진으로',sub:'PDF 쪽을 JPG나 PNG 그림으로 바꿉니다',c:P,js:['lib/pdf-lib.min.js','lib/fflate.js','tools/pages.js'],
+  icon:'<path d="M8 2.500h7l5 5V19a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2V4.500a2 2 0 0 1 2-2zM15 2.500v5h5M6 17.500l4-4 3 3 2-2 5 4.500"/><circle cx="10" cy="9" r="1.200"/>'},
+ {id:'pdfsmall',tab:'줄이기',set:'pdf',group:'문서',name:'PDF 용량 줄이기',sub:'스캔한 서류의 용량을 줄입니다',c:P,js:['lib/pdf-lib.min.js','lib/fflate.js','tools/pages.js'],
+  icon:'<path d="M8 2.500h7l5 5V19a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2V4.500a2 2 0 0 1 2-2zM15 2.500v5h5M13 9v4.500M11 11.700l2 2 2-2M10 17.500h6"/>'},
  {id:'excel',group:'문서',name:'엑셀 합치기',sub:'여러 엑셀 파일을 하나로 모읍니다',c:P,js:['lib/exceljs.min.js','tools/excel.js'],
   icon:'<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9.300h18M3 14.600h18M9 4v16M15 4v16"/>'},
  {id:'hwpx',group:'문서',name:'한글 합치기',sub:'한글(hwpx) 문서를 순서대로 한 파일로 묶습니다',c:P,js:['lib/fflate.js','tools/hwpx.js'],

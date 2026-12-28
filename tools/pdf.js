@@ -6,7 +6,7 @@ const openPdf=async f=>{try{return await PDFLib.PDFDocument.load(await f.arrayBu
 const toBlob=async p=>new Blob([await p.save()],{type:'application/pdf'});
 T.make.pdf=root=>{
   let items=[];const stat=T.stat(),out=T.results();
-  const box=T.picker({id:'pdf',label:'PDF나 사진 고르기',again:'파일 더 넣기',hint:'올린 순서대로 묶습니다',accept:'application/pdf,.pdf,image/*',multiple:true,on:async files=>{
+  const box=T.picker({id:'pdf',label:'PDF나 사진 고르기',again:'파일 더 넣기',hint:'올린 순서대로 묶습니다',accept:'application/pdf,.pdf,image/*,.heic,.heif',multiple:true,on:async files=>{
     stat.say('파일을 읽는 중');const bad=[];
     for(const file of files)try{if(/pdf$/i.test(file.type)||/\.pdf$/i.test(file.name)){const doc=await openPdf(file);items.push({file,doc,n:doc.getPageCount()})}else{const c=await T.image(file,2400);items.push({file,c,n:1,pic:T.thumb(c)})}}catch(e){bad.push(e.message)}
     changed();stat.say(bad.join(' '),bad.length)}});

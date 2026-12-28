@@ -2,7 +2,7 @@
 'use strict';
 T.make.blur=root=>{
   const el=T.el;let shots=[],cur=0,sel=null,style='mosaic',r=.1;
-  const box=T.picker({id:'blur',label:'사진 고르기',again:'사진 더 넣기',hint:'여러 장도 됩니다',accept:'image/*',multiple:true,on:add});
+  const box=T.picker({id:'blur',label:'사진 고르기',again:'사진 더 넣기',hint:'여러 장도 됩니다',accept:'image/*,.heic,.heif',multiple:true,on:add});
   const cv=el('canvas',{id:'blur-canvas'}),x=cv.getContext('2d'),stat=T.stat(),out=T.results(),thumbs=el('div',{className:'thumbs'});
   const range=el('input',{type:'range',min:1,max:35,value:10,id:'blur-size','aria-label':'가리는 크기'});
   range.oninput=()=>{r=range.value/100;if(sel){sel.w=sel.h=r;paint()}out.show([])};

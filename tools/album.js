@@ -4,7 +4,7 @@ T.make.album=root=>{
   const el=T.el, W=1654, H=2339, FONT='"Pretendard Variable",Pretendard,"Apple SD Gothic Neo","Noto Sans KR",sans-serif';
   const LAY={1:[1,1],2:[1,2],4:[2,2],6:[2,3]};
   let shots=[], per=+(T.keep('album-per')||2), fit=T.keep('album-fit')||'cover', dates=T.keep('album-dates')!=='0', kind=T.keep('album-kind')||'hwpx', turn=0;
-  const box=T.picker({id:'album',label:'사진 고르기',again:'사진 더 넣기',hint:'여러 장을 한꺼번에 고를 수 있습니다',accept:'image/*',multiple:true,on:add});
+  const box=T.picker({id:'album',label:'사진 고르기',again:'사진 더 넣기',hint:'여러 장을 한꺼번에 고를 수 있습니다',accept:'image/*,.heic,.heif',multiple:true,on:add});
   const title=el('input',{type:'text',id:'album-title',value:T.keep('album-title')??'사진대지',placeholder:'예: 가을 나들이 사진대지'});
   const org=el('input',{type:'text',id:'album-org',value:T.keep('album-org')||'',placeholder:'쪽 아래에 들어갈 기관명'});
   title.oninput=()=>{T.keep('album-title',title.value);preview()};org.oninput=()=>{T.keep('album-org',org.value);preview()};

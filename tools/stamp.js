@@ -2,7 +2,7 @@
 'use strict';
 T.make.stamp=root=>{
   const el=T.el;let src=null,name='',crop=null,mode='red',tone='own',result=null,timer;
-  const box=T.picker({id:'stamp',label:'도장이나 서명 사진 고르기',again:'다른 사진 고르기',hint:'흰 종이에 찍어 밝은 곳에서 찍은 사진이 좋습니다',accept:'image/*',on:add});
+  const box=T.picker({id:'stamp',label:'도장이나 서명 사진 고르기',again:'다른 사진 고르기',hint:'흰 종이에 찍어 밝은 곳에서 찍은 사진이 좋습니다',accept:'image/*,.heic,.heif',on:add});
   const cv=el('canvas',{id:'stamp-canvas'}),x=cv.getContext('2d'),show=el('canvas'),stat=T.stat();
   const range=el('input',{type:'range',min:5,max:60,value:22,id:'stamp-level','aria-label':'지우는 세기'});range.oninput=later;
   const whole=el('button',{type:'button',className:'lite',onclick:()=>{crop=null;paint();run()}},'전체 다시 고르기');
