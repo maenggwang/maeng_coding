@@ -7,3 +7,5 @@ xlsx 0.18.5        옛 엑셀 읽기 Apache-2.0   https://github.com/SheetJS/she
 fflate 0.8.2       압축        MIT          https://github.com/101arrowz/fflate
 
 base.hwpx: 사진대지에 쓰는 빈 한글 문서 틀. python-hwpx(Apache-2.0)의 빈 문서로 만들고 여백과 글자 모양을 고쳤습니다.
+
+직인 만들기의 서체: 나눔명조, 송명, 고운바탕, 함렛, 본명조, 검은고딕, 연성체, 나눔손글씨 붓, 동해독도 (모두 SIL OFL 1.1, @fontsource 패키지를 인터넷에서 불러옴)

@@ -2,7 +2,7 @@
 'use strict';
 {
 const $=i=>document.getElementById(i), V=document.currentScript.src.split('?')[1]||'';
-const R='#e0564f', O='#d0702a', P='#75486a';           // 영상, 사진, 문서의 색
+const R='#e0564f', O='#d0702a', P='#75486a', S='#2c7075';           // 영상, 사진, 문서, 직인의 색
 const video=['lib/mediabunny.js','tools/video.js'], pdf=['lib/pdf-lib.min.js','lib/fflate.js','tools/pdf.js'];
 const tools=[
  {id:'split',view:'vsplit',tab:'나누기',set:'video',group:'영상',name:'영상 나누기',sub:'긴 영상을 원하는 길이로 잘라 저장합니다',c:R,js:video,
@@ -13,8 +13,10 @@ const tools=[
   icon:'<rect x="4" y="2.5" width="16" height="19" rx="2"/><path d="M7 6h10v4.500H7zM7 13.500h10V18H7z"/>'},
  {id:'blur',group:'사진',name:'얼굴 가리기',sub:'사진에서 얼굴을 눌러 모자이크합니다',c:O,wide:1,js:['lib/fflate.js','tools/blur.js'],
   icon:'<circle cx="12" cy="12" r="9.500"/><path d="M6 9h12v4H6zM9 9v4M12 9v4M15 9v4M9.500 16.800h5"/>'},
- {id:'stamp',group:'사진',name:'직인 배경 지우기',sub:'종이에 찍은 도장이나 서명을 투명 이미지로 만듭니다',c:O,wide:1,js:['tools/stamp.js'],
+ {id:'seal',tab:'만들기',set:'stamp',group:'직인',name:'직인 만들기',sub:'이름을 적고 견본을 보며 도장을 만듭니다',c:S,wide:1,js:['tools/seal.js'],
   icon:'<path d="M9 2.500h6v3c0 2-1.200 2.800-1.200 5H18a1 1 0 0 1 1 1V16H5v-4.500a1 1 0 0 1 1-1h4.200c0-2.200-1.200-3-1.200-5zM5 20.500h14"/>'},
+ {id:'stamp',tab:'배경 지우기',set:'stamp',group:'직인',name:'직인 배경 지우기',sub:'종이에 찍은 도장이나 서명을 투명 이미지로 만듭니다',c:S,wide:1,js:['tools/stamp.js'],
+  icon:'<path d="M7 3H5a2 2 0 0 0-2 2v2M17 3h2a2 2 0 0 1 2 2v2M7 21H5a2 2 0 0 1-2-2v-2M17 21h2a2 2 0 0 0 2-2v-2M11 3h2M11 21h2M3 11v2M21 11v2"/><circle cx="12" cy="12" r="5.200"/><path d="M12 9.500v5M10 12h4"/>'},
  {id:'pdf',tab:'합치기',set:'pdf',group:'문서',name:'PDF 합치기',sub:'PDF와 사진을 순서대로 한 파일로 묶습니다',c:P,js:pdf,
   icon:'<path d="M8 2.500h7l5 5V19a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2V4.500a2 2 0 0 1 2-2zM15 2.500v5h5M13 11v6M10 14h6"/>'},
  {id:'pdfcut',tab:'나누기',set:'pdf',group:'문서',name:'PDF 나누기',sub:'필요한 쪽만 뽑거나 여러 파일로 나눕니다',c:P,js:pdf,
