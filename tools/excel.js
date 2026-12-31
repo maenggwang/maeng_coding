@@ -1,18 +1,18 @@
 /* 엑셀 합치기 */
 'use strict';
-T.make.excel=root=>{
-  const el=T.el;let items=[],mode='sheets';const stat=T.stat(),out=T.results();
-  const box=T.picker({id:'excel',label:'엑셀 파일 고르기',again:'파일 더 넣기',hint:'xlsx, xls, csv',accept:'.xlsx,.xlsm,.xls,.csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel,text/csv',multiple:true,on:async files=>{
-    stat.say('파일을 읽는 중');const bad=[];for(const f of files)try{items.push(await read(f))}catch(e){console.error(e);bad.push(e.user?e.message:f.name+': 열 수 없는 파일입니다. 암호가 걸려 있으면 풀고 다시 해 주세요.')}changed();stat.say(bad.join(' '),bad.length)}});
-  /* 예전 xls와 csv는 값만 옮겨 새 형식으로 바꾼 뒤 읽는다 */
-  async function read(file){
+/* 예전 xls와 csv는 값만 옮겨 새 형식으로 바꾼 뒤 읽는다 */
+T.readBook=async file=>{
     let data=await file.arrayBuffer();const head=new Uint8Array(data,0,Math.min(2,data.byteLength)),zip=head[0]===0x50&&head[1]===0x4b;
     if(!zip){await T.load('lib/xlsx.full.min.js');let b;
       if(/\.csv$/i.test(file.name)){let t;try{t=new TextDecoder('utf-8',{fatal:true}).decode(data)}catch{t=new TextDecoder('euc-kr').decode(data)}b=XLSX.read(t,{type:'string',raw:true});
         for(const s of Object.values(b.Sheets))for(const [k,c] of Object.entries(s))if(k[0]!=='!'&&c.t==='s'&&/^-?(0|[1-9]\d{0,14})(\.\d+)?$/.test(c.v)){c.t='n';c.v=+c.v}}
       else b=XLSX.read(data,{cellDates:false,cellNF:true});
       data=XLSX.write(b,{type:'array',bookType:'xlsx'})}
-    const wb=new ExcelJS.Workbook();await wb.xlsx.load(data);if(!wb.worksheets.length)throw T.err(file.name+': 시트가 없습니다.');return{file,wb,old:!zip}}
+    const wb=new ExcelJS.Workbook();await wb.xlsx.load(data);if(!wb.worksheets.length)throw T.err(file.name+': 시트가 없습니다.');return{file,wb,old:!zip}};
+T.make.excel=root=>{
+  const el=T.el;let items=[],mode='sheets';const stat=T.stat(),out=T.results();
+  const box=T.picker({id:'excel',label:'엑셀 파일 고르기',again:'파일 더 넣기',hint:'xlsx, xls, csv',accept:'.xlsx,.xlsm,.xls,.csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel,text/csv',multiple:true,on:async files=>{
+    stat.say('파일을 읽는 중');const bad=[];for(const f of files)try{items.push(await T.readBook(f))}catch(e){console.error(e);bad.push(e.user?e.message:f.name+': 열 수 없는 파일입니다. 암호가 걸려 있으면 풀고 다시 해 주세요.')}changed();stat.say(bad.join(' '),bad.length)}});
   const list=T.list({items:()=>items,name:x=>x.file.name,info:x=>'시트 '+x.wb.worksheets.length+'개 · '+T.size(x.file.size),on:changed,locked:()=>T.busy.excel()});
   const hint=el('p',{className:'hint pc'},'파일을 끌어서 순서를 바꿀 수 있습니다');
   const head=el('input',{type:'number',min:0,max:20,value:1,id:'excel-head',inputMode:'numeric'}),from=el('input',{type:'checkbox',id:'excel-from',checked:true});head.oninput=from.onchange=()=>{out.show([]);stat.say('')};

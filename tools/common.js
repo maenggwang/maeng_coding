@@ -21,6 +21,16 @@ T.save=async(blob,name)=>{
     if(navigator.canShare({files:[f]}))try{await navigator.share({files:[f]});return true}catch(e){if(e.name==='AbortError')return false}}
   const u=URL.createObjectURL(blob),a=T.el('a',{href:u,download:name});document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),6e5);return true;
 };
+/* 글에서 찾는 개인정보의 모양 */
+T.secret=[
+ {name:'주민번호',re:/(?<!\d)\d{2}(?:0[1-9]|1[0-2])(?:0[1-9]|[12]\d|3[01])\s?[-–]?\s?[1-8][\d*]{6}(?![\d*])/g},
+ {name:'이메일',re:/[\w.+-]+@[\w-]+(?:\.[\w-]+)+/g},
+ {name:'카드번호',re:/(?<!\d)\d{4}[- ]\d{4}[- ]\d{4}[- ]\d{4}(?!\d)/g},
+ {name:'전화',re:/(?<![\d-])(?:\+82[- ]?|0)(?:1[016789]|2|[3-6][1-5]|70|50\d)\)?[-. ]?\d{3,4}[-. ]?\d{4}(?![\d-])/g},
+ {name:'계좌번호',re:/(?<![\d-])(?=(?:\d-?){10,16}(?![\d-]))\d{2,6}(?:-\d{2,8}){2,3}(?![\d-])/g},
+ {name:'생년월일',re:/(?<=생년월일\s*[:：]?\s*|생일\s*[:：]?\s*)\d{2,4}[-./년 ]{1,2}\d{1,2}[-./월 ]{1,2}\d{1,2}일?|(?<!\d)\d{2,4}[-./년 ]{1,2}\d{1,2}[-./월 ]{1,2}\d{1,2}일?(?=\s?생(?!각|활))/g},
+ {name:'주소',re:/(?:(?:서울|부산|대구|인천|광주|대전|울산|세종|경기|강원|충북|충남|전북|전남|경북|경남|제주|충청|전라|경상)[가-힣]*\s+)?(?!반드시|필요시)[가-힣]{2,}[시군구]\s+(?:[가-힣]+[구읍면]\s+)?(?:[가-힣\d]+[동리]\s+)?(?:[가-힣\d]+(?:로|길)\s*(?:\d+번?길\s*)?)?(?<=[동리로길]\s*)\d+(?:-\d+)?(?:번지)?(?!\d|\s?[회명시분개일월년차세번])(?:,?\s*[가-힣\d]*(?:아파트|빌라|맨션|주공)?\s*\d+동)?(?:\s*\d+호)?/g},
+];
 /* 파일 고르기 상자 */
 T.picker=({id,label,again,hint,accept,multiple,on})=>{
   const b=T.el('b',{},label),input=T.el('input',{type:'file',accept,multiple:!!multiple,'aria-label':label,id:id+'-file'});

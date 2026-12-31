@@ -12,6 +12,7 @@ async function paint(doc,n,dpi,gray){const p=await doc.getPage(n),b=p.getViewpor
 /* PDF 하나를 고르는 공통 부분 */
 const single=(id,stat,onOpen)=>{const box=T.picker({id,label:'PDF 고르기',again:'다른 PDF 고르기',hint:'한 번에 하나씩',accept:'application/pdf,.pdf',on:async([f])=>{stat.say('파일을 읽는 중');try{const d=await openPdf(f);box.small(true);stat.say('');await onOpen(f,d)}catch(e){console.error(e);stat.say(e.user?e.message:'파일을 읽지 못했습니다. ('+e.message+')',true)}}});return box};
 
+T.pdf={paint,single,async text(doc,n){const p=await doc.getPage(n);return{items:(await p.getTextContent()).items.filter(i=>'str'in i),vp:p.getViewport({scale:1})}}};
 T.make.pdfpages=root=>{
   let file=null,doc=null,pages=[],num='none',job=0;const stat=T.stat(),out=T.results(),grid=el('div',{className:'pgrid'}),info=el('p',{});
   const box=single('pdfpages',stat,async(f,d)=>{file=f;doc=d;pages=Array.from({length:d.numPages},(_,i)=>({n:i+1,turn:0}));out.show([]);work.hidden=false;draw();const me=++job;for(const p of [...pages]){if(me!==job)return;try{p.pic=(await paint(d,p.n,0)).c;draw(p)}catch(e){console.warn(e)}}});
