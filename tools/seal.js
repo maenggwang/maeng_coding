@@ -23,9 +23,21 @@ T.make.seal=root=>{
   /* 글자를 줄로 나눈다. 빈칸이 적고 칸이 정사각형에 가까운 줄 수를 고른다. 남는 글자는 개인은 뒷줄, 기관은 앞줄에 둔다 */
   function split(ch,o,k){
     const n=ch.length;let L=Math.min(n,o.lines||0);
-    if(!L){if(o.shape==='oval')L=n>4?2:1;else if(n<3)L=1;else{let best=99;for(let l=2;l<=Math.min(n,6);l++){const R=Math.ceil(n/l),c=Math.abs(Math.log(R/l))+(l*R-n)/n*1.5+(l*R>n&&R<l?.05:0)+(l*R===n&&R>l?.05:0);if(c<best-1e-9){best=c;L=l}}}}
+    if(!L){if(o.shape==='oval')L=n>4?2:1;else if(n<3)L=1;else{let best=99;for(let l=2;l<=Math.min(n,6);l++){const R=Math.ceil(n/l),c=Math.abs(Math.log(R/l))+(l*R-n)/n+(l*R>n&&R<l?.05:0)+(l*R===n&&R>l?.05:0);if(c<best-1e-9){best=c;L=l}}}}
     const base=Math.floor(n/L),more=n%L,out=[];
     for(let i=0,p=0;i<L;i++){const c=base+((k==='me'?i>=L-more:i<more)?1:0);out.push(ch.slice(p,p+c));p+=c}return out}
+  /* 글자의 테두리 크기(w, h)와 눈에 보이는 크기(ew, eh). 광의 ㅏ 가지처럼 가는 획이 삐져나온 글자는 몸통이 작아 보이므로, 잉크가 퍼진 정도를 함께 본다 */
+  const seen=new Map(),pc=el('canvas',{width:120,height:120}).getContext('2d',{willReadFrequently:true});
+  function look(t,x){
+    const q=x.measureText(t),l=q.actualBoundingBoxLeft,r=q.actualBoundingBoxRight,u=q.actualBoundingBoxAscent,d=q.actualBoundingBoxDescent,w=l+r,h=u+d,key=[x.font,t,w,h,l,u].join('|');if(seen.has(key))return seen.get(key);
+    const m={l,r,u,d,w,h,ew:w,eh:h,arm:0,full:w};if(w>0&&h>0){pc.setTransform(1,0,0,1,0,0);pc.clearRect(0,0,120,120);pc.setTransform(120/w,0,0,120/h,0,0);pc.font=x.font;pc.fillText(t,l,u);const D=pc.getImageData(0,0,120,120).data;let n=0,X=0,Y=0,XX=0,YY=0;
+      /* 오른쪽으로 삐져나온 가지(ㅏ, ㅑ, ㅘ)를 찾는다: 세로로 잉크가 거의 없는 오른쪽 구간 */
+      if(/[가-힣]/.test(t)&&[0,2,9].includes(((t.charCodeAt(0)-0xac00)%588)/28|0)){let c=119;for(;c>70;c--){let k=0;for(let b=0;b<120;b++)if(D[(b*120+c)*4+3]>90)k++;if(k>26)break}const arm=(119-c)/120;if(arm>.04&&arm<.38)m.arm=arm}
+      /* 가지가 너무 짧으면 사가 시로 읽히므로 글자 폭의 13%는 남긴다 */
+      const K=m.k=m.arm?Math.min(1,Math.max(.68,.13/m.arm)):1,cut=1-m.arm,W1=1-m.arm*(1-K),warp=a=>{a/=120;return(a<cut?a:cut+(a-cut)*K)/W1*120};m.w=w*W1;m.full=w;
+      for(let b=0;b<120;b++)for(let a=0;a<120;a++){const k=D[(b*120+a)*4+3];if(k){n+=k;const A=warp(a);X+=k*A;Y+=k*b;XX+=k*A*A;YY+=k*b*b}}
+      if(n){const sx=Math.sqrt(XX/n-(X/n)**2)/120,sy=Math.sqrt(YY/n-(Y/n)**2)/120,e=s=>Math.min(1.1,Math.max(.82,(s/.3)**.6));m.ew=m.w*e(sx);m.eh=h*e(sy);m.sx=sx;m.sy=sy}}
+    seen.set(key,m);return m}
   function draw(o,k,px){
     const oval=o.shape==='oval',w=Math.round(oval?px*.74:px),h=px,c=el('canvas',{width:w,height:h}),x=c.getContext('2d'),W=w/2,H=h/2,e=px*o.edge/200;
     const path=d=>{x.beginPath();if(o.shape==='square')x.roundRect(d,d,w-2*d,h-2*d,Math.max(0,px*.045-d));else x.ellipse(W,H,W-d,H-d,0,0,7)};
@@ -37,16 +49,22 @@ T.make.seal=root=>{
     let a=A,b=B;
     if(o.shape!=='square'){/* 글자 묶음의 네 귀퉁이가 둥근 테두리에 닿는 크기 */
       const want=(L===1?1.12:1)*nx/ny,t=Math.atan2(A,want*B),F=L===1?1.03:R>2||L>2?1.02:1.05;a=Math.min(A,A*Math.cos(t)*F);b=Math.min(B,B*Math.sin(t)*F)}
-    const gap=px*(nx*ny>9?.02:.026),cw=2*a/nx-gap,ch=2*b/ny-gap,bw=o.bold*px/320;
+    const gap=px*(nx*ny>9?.02:.026),bw=o.bold*px/320;
     x.font=css(o);x.textBaseline='alphabetic';x.textAlign='left';x.lineJoin='round';
-    const size=t=>{const m=x.measureText(t);return{l:m.actualBoundingBoxLeft,r:m.actualBoundingBoxRight,u:m.actualBoundingBoxAscent,d:m.actualBoundingBoxDescent,w:m.actualBoundingBoxLeft+m.actualBoundingBoxRight,h:m.actualBoundingBoxAscent+m.actualBoundingBoxDescent}};
-    const g=rows.map(r=>r.map(size)),flat=rows.flatMap((r,i)=>r.map((t,j)=>({t,...g[i][j]}))).filter(q=>q.w>0&&q.h>0);if(!flat.length)return c;
-    const kr=flat.filter(q=>/[가-힣]/.test(q.t)),ref=kr.length?kr:flat,MW=Math.max(...ref.map(q=>q.w)),MH=Math.max(...ref.map(q=>q.h));
-    let sx=(cw-bw)/MW,sy=(ch-bw)/MH;const MAX=1.45;if(sx>sy*MAX)sx=sy*MAX;if(sy>sx*MAX)sy=sx*MAX;
-    /* 받침이 없거나 홀쭉한 글자는 조금만 키워 눈에 같은 크기로 보이게 한다 */
-    const even=(max,q,han)=>han?Math.min(1.22,max/q):Math.min(1.6,Math.max(.5,max/q));
-    rows.forEach((r,i)=>r.forEach((t,j)=>{const m=g[i][j];if(!(m.w>0&&m.h>0))return;const han=/[가-힣]/.test(t),p=-1+(2*j+1)/r.length,q=-1+(2*i+1)/L,X=W+(v?-q:p)*a,Y=H+(v?p:q)*b,fx=sx*even(MW,m.w,han),fy=sy*even(MH,m.h,han);
-      x.save();x.translate(X,Y);x.scale(fx,fy);const tx=(m.l-m.r)/2,ty=(m.u-m.d)/2;x.fillText(t,tx,ty);if(bw){x.lineWidth=bw/Math.sqrt(fx*fy);x.strokeText(t,tx,ty)}x.restore()}));
+    const g=rows.map(r=>r.map(t=>look(t,x))),flat=rows.flatMap((r,i)=>r.map((t,j)=>({t,...g[i][j]}))).filter(q=>q.w>0&&q.h>0);if(!flat.length)return c;
+    const kr=flat.filter(q=>/[가-힣]/.test(q.t)),ref=kr.length?kr:flat,mid=k=>{const a=ref.map(q=>q[k]).sort((a,b)=>a-b);return a[a.length>>1]},EW=mid('ew'),EH=mid('eh');
+    /* 줄마다 글자 수가 다르면 적은 줄은 좁고 길게, 많은 줄은 넓고 낮게 잡아 빈칸 없이 글자 넓이를 비슷하게 만든다 */
+    const wt=rows.map(r=>r.length**.6),sum=wt.reduce((a,b)=>a+b),A2=2*(v?a:b),B2=2*(v?b:a),MAX=o.shape==='square'?1.9:1.6;let at=0;
+    rows.forEach((r,i)=>{const line=A2*wt[i]/sum,cell=B2/r.length,mid0=-A2/2+at+line/2;at+=line;
+      const cw=(v?line:cell)-gap,ch=(v?cell:line)-gap;
+      r.forEach((t,j)=>{const m=g[i][j];if(!(m.w>0&&m.h>0))return;const p=-B2/2+cell*(j+.5),X=W+(v?-mid0:p),Y=H+(v?p:mid0);
+        /* 눈에 보이는 크기(ew, eh)를 맞추되, 삐져나온 획은 글자 사이 틈의 절반까지만 넘어가게 한다 */
+        const lim=(c,e,f)=>Math.min((c*.97-bw)/e,(c+gap*.55-bw)/f);let fx=lim(cw,m.ew,m.w),fy=lim(ch,m.eh,m.h);const base=(EW/EH)/(m.ew/m.eh);
+        if(fx>fy*MAX*Math.max(1,base))fx=fy*MAX*Math.max(1,base);if(fy>fx*MAX*Math.max(1,1/base))fy=fx*MAX*Math.max(1,1/base);
+        const ty=(m.u-m.d)/2,ink=()=>{x.fillText(t,0,0);if(bw){x.lineWidth=bw/Math.sqrt(fx*fy);x.strokeText(t,0,0)}},x0=X-fx*m.w/2,cut=m.full*(1-m.arm),big=px*2;
+        x.save();if(m.arm){x.beginPath();x.rect(x0-big,-big,big+fx*cut+.6,big*3);x.clip()}x.translate(x0,Y+fy*ty);x.scale(fx,fy);x.translate(m.l,0);ink();x.restore();
+        /* 가지는 길이만 줄여 그린다. 굵기는 그대로다 */
+        if(m.arm){x.save();x.beginPath();x.rect(x0+fx*cut-.2,-big,big,big*3);x.clip();x.translate(x0+fx*cut,Y+fy*ty);x.scale(fx*m.k,fy);x.translate(m.l-cut,0);ink();x.restore()}})});
     return c;
   }
   /* ---------- 서체 불러오기 ---------- */
