@@ -13,6 +13,8 @@ const tools=[
   icon:'<circle cx="6" cy="6.500" r="2.800"/><circle cx="6" cy="17.500" r="2.800"/><path d="M8.300 8.200 20 18M8.300 15.800 20 6"/>'},
  {id:'audio',group:'영상·소리',name:'소리 자르기',sub:'녹음을 자르고 나누거나, 영상에서 소리만 뽑습니다',c:G,js:['lib/mediabunny.js','lib/fflate.js','tools/audio.js'],
   icon:'<path d="M3.500 10v4M7.200 6.500v11M11 3.500v17M14.800 8v8M18.500 5.500v13M21.500 10.500v3"/>'},
+ {id:'record',pc:1,group:'영상·소리',name:'화면 녹화',sub:'컴퓨터 화면 전체나 일부분을 소리와 함께 녹화합니다',c:R,js:['lib/mediabunny.js','lib/fflate.js','tools/record.js'],
+  icon:'<rect x="2.500" y="3.500" width="19" height="13.500" rx="2"/><path d="M8 21h8M12 17v4"/><circle cx="12" cy="10.200" r="2.800" fill="#fff"/>'},
  {id:'album',group:'사진',name:'사진대지 만들기',sub:'사진에 날짜와 설명을 붙여 한글이나 PDF로 만듭니다',c:O,wide:1,js:['lib/pdf-lib.min.js','tools/album.js'],
   icon:'<rect x="4" y="2.5" width="16" height="19" rx="2"/><path d="M7 6h10v4.500H7zM7 13.500h10V18H7z"/>'},
  {id:'blur',group:'사진',name:'얼굴 가리기',sub:'사진에서 얼굴을 눌러 모자이크합니다',c:O,wide:1,js:['lib/fflate.js','tools/blur.js'],
@@ -57,12 +59,13 @@ const tools=[
   icon:'<rect x="3" y="4.500" width="18" height="16.500" rx="2.500"/><path d="M3 9.500h18M8 2.500v4M16 2.500v4M8.500 13.500h.010M12 13.500h.010M15.500 13.500h.010M8.500 17h.010M12 17h.010"/>'},
 ];
 const pic=t=>'<span class="pic" style="--c:'+t.c+'"><svg viewBox="0 0 24 24" aria-hidden="true">'+t.icon+'</svg></span>';
+const only=t=>t.pc?' <em class="pcb">PC 전용</em>':'';
 T.pic=id=>pic(tools.find(t=>t.id===id.replace(/\d$/,'')));
 const current=()=>tools.find(t=>'#'+t.id===location.hash);          // 없으면 홈
 const groups=['문서','글·계산','PDF','직인','사진','영상·소리'], of=g=>tools.filter(t=>t.group===g);
 
-$('links').innerHTML='<a href="#home" class="tohome"><span class="pic" style="--c:#d9404a"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.500 11.500 12 4l8.500 7.500M6 9.500V20h12V9.500M10 20v-5.500h4V20"/></svg></span>홈</a>'+groups.map(g=>'<h3>'+g+'</h3>'+of(g).map(t=>'<a href="#'+t.id+'">'+pic(t)+t.name+'</a>').join('')).join('');
-$('home').innerHTML=groups.map((g,i)=>'<section id="g'+i+'" style="--n:'+(of(g).length===4?4:3)+'"><h2>'+g+'</h2><div class="cards">'+of(g).map(t=>'<a href="#'+t.id+'">'+pic(t)+'<span><b>'+t.name+'</b><small>'+t.sub+'</small></span></a>').join('')+'</div></section>').join('');
+$('links').innerHTML='<a href="#home" class="tohome"><span class="pic" style="--c:#d9404a"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.500 11.500 12 4l8.500 7.500M6 9.500V20h12V9.500M10 20v-5.500h4V20"/></svg></span>홈</a>'+groups.map(g=>'<h3>'+g+'</h3>'+of(g).map(t=>'<a href="#'+t.id+'">'+pic(t)+'<span>'+t.name+only(t)+'</span></a>').join('')).join('');
+$('home').innerHTML=groups.map((g,i)=>'<section id="g'+i+'" style="--n:'+(of(g).length===4?4:3)+'"><h2>'+g+'</h2><div class="cards">'+of(g).map(t=>'<a href="#'+t.id+'">'+pic(t)+'<span><b>'+t.name+only(t)+'</b><small>'+t.sub+'</small></span></a>').join('')+'</div></section>').join('');
 $('more').innerHTML=tools.filter(t=>!t.view).map(t=>'<div class="tool" id="v-'+t.id+'" hidden></div>').join('');
 
 let shown=null, homeY=0;                                            // 도구에서 뒤로 오면 홈에서 보던 자리로
@@ -78,7 +81,7 @@ async function show(){
     $('tabs').hidden=false;$('tabs').setAttribute('aria-label','종류로 바로 가기');$('tabs').innerHTML=groups.map((g,i)=>'<button type="button" data-g="'+i+'">'+g+'</button>').join('');
     if(changed)scrollTo(0,homeY);return;
   }
-  $('tabs').setAttribute('aria-label','같은 종류의 도구');$('h').textContent=t.name;$('sub').textContent=t.sub;document.title=t.name+' - 맹글툴';$('hpic').style.setProperty('--c',t.c);$('hpic').innerHTML=pic(t).replace(/^<span[^>]*>|<\/span>$/g,'');
+  $('tabs').setAttribute('aria-label','같은 종류의 도구');$('h').innerHTML=t.name+only(t);$('sub').textContent=t.sub;document.title=t.name+' - 맹글툴';$('hpic').style.setProperty('--c',t.c);$('hpic').innerHTML=pic(t).replace(/^<span[^>]*>|<\/span>$/g,'');
   document.body.classList.toggle('wide',!!t.wide);
   for(const a of $('links').querySelectorAll('a'))a.hash==='#'+t.id?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current');
   const set=t.set?tools.filter(x=>x.set===t.set):[];$('tabs').hidden=!set.length;
