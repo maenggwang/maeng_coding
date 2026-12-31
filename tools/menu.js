@@ -1,4 +1,4 @@
-/* 왼쪽 메뉴와 도구 전환. 새 도구는 아래 목록에 한 줄 추가하면 메뉴에 나타난다 */
+/* 홈, 왼쪽 메뉴, 도구 전환. 새 도구는 아래 목록에 한 줄 추가하면 홈과 메뉴에 나타난다 */
 'use strict';
 {
 const $=i=>document.getElementById(i), V=document.currentScript.src.split('?')[1]||'';
@@ -40,16 +40,27 @@ const tools=[
 ];
 const pic=t=>'<span class="pic" style="--c:'+t.c+'"><svg viewBox="0 0 24 24" aria-hidden="true">'+t.icon+'</svg></span>';
 T.pic=id=>pic(tools.find(t=>t.id===id));
-const current=()=>tools.find(t=>'#'+t.id===location.hash)||tools[0];
+const current=()=>tools.find(t=>'#'+t.id===location.hash);          // 없으면 홈
+const groups=['영상','사진','소리','직인','문서'], of=g=>tools.filter(t=>t.group===g);
 
-$('links').innerHTML=[...new Set(tools.map(t=>t.group))].map(g=>'<h3>'+g+'</h3>'+tools.filter(t=>t.group===g).map(t=>'<a href="#'+t.id+'">'+pic(t)+t.name+'</a>').join('')).join('');
+$('links').innerHTML='<a href="#home" class="tohome"><span class="pic" style="--c:#d9404a"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.500 11.500 12 4l8.500 7.500M6 9.500V20h12V9.500M10 20v-5.500h4V20"/></svg></span>홈</a>'+groups.map(g=>'<h3>'+g+'</h3>'+of(g).map(t=>'<a href="#'+t.id+'">'+pic(t)+t.name+'</a>').join('')).join('');
+$('home').innerHTML=groups.map((g,i)=>'<section id="g'+i+'" style="--n:'+Math.min(3,of(g).length)+'"><h2>'+g+'</h2><div class="cards">'+of(g).map(t=>'<a href="#'+t.id+'">'+pic(t)+'<span><b>'+t.name+'</b><small>'+t.sub+'</small></span></a>').join('')+'</div></section>').join('');
 $('more').innerHTML=tools.filter(t=>!t.view).map(t=>'<div class="tool" id="v-'+t.id+'" hidden></div>').join('');
 
-let shown=null;
+let shown=null, homeY=0;                                            // 도구에서 뒤로 오면 홈에서 보던 자리로
+$('home').onclick=e=>{if(e.target.closest('a'))homeY=scrollY};
+for(const a of document.querySelectorAll('a[href="#home"]'))a.addEventListener('click',()=>{homeY=0;if(!current())scrollTo({top:0,behavior:'smooth'})});
 async function show(){
   const t=current(), changed=shown!==t;shown=t;menu(false);
   for(const x of tools)$(x.view||'v-'+x.id).hidden=x!==t;
-  $('h').textContent=t.name;$('sub').textContent=t.sub;document.title=t.name+' - 맹글툴';$('hpic').style.setProperty('--c',t.c);$('hpic').innerHTML=pic(t).replace(/^<span[^>]*>|<\/span>$/g,'');
+  $('home').hidden=!!t;document.body.classList.toggle('home',!t);
+  if(!t){
+    $('h').textContent='무엇을 맹글까요?';$('sub').textContent='설치 없이 바로 쓰는 영상, 사진, 문서 도구';document.title='맹글툴';document.body.classList.remove('wide');
+    for(const a of $('links').querySelectorAll('a'))a.hash==='#home'?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current');
+    $('tabs').hidden=false;$('tabs').setAttribute('aria-label','종류로 바로 가기');$('tabs').innerHTML=groups.map((g,i)=>'<button type="button" data-g="'+i+'">'+g+'</button>').join('');
+    if(changed)scrollTo(0,homeY);return;
+  }
+  $('tabs').setAttribute('aria-label','같은 종류의 도구');$('h').textContent=t.name;$('sub').textContent=t.sub;document.title=t.name+' - 맹글툴';$('hpic').style.setProperty('--c',t.c);$('hpic').innerHTML=pic(t).replace(/^<span[^>]*>|<\/span>$/g,'');
   document.body.classList.toggle('wide',!!t.wide);
   for(const a of $('links').querySelectorAll('a'))a.hash==='#'+t.id?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current');
   const set=t.set?tools.filter(x=>x.set===t.set):[];$('tabs').hidden=!set.length;
@@ -68,11 +79,12 @@ addEventListener('keydown',e=>{if(!$('side').classList.contains('on'))return;
   if(e.key==='Escape'){menu(false);$('menu').focus()}
   if(e.key==='Tab'){const f=[...$('panel').querySelectorAll('a,button')],i=f.indexOf(document.activeElement);if(e.shiftKey?i<=0:i===f.length-1){e.preventDefault();f[e.shiftKey?f.length-1:0].focus()}}});
 addEventListener('hashchange',show);
+$('tabs').onclick=e=>{const g=e.target.closest('[data-g]');if(g)$('g'+g.dataset.g).scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})};
 
 /* 파일을 화면 아무 데나 놓으면 지금 열린 도구가 받는다 */
-const drag=on=>document.body.classList.toggle('drag',on&&!T.busy[current().id]?.());
+const drag=on=>document.body.classList.toggle('drag',on&&!!current()&&!T.busy[current().id]?.());
 addEventListener('dragover',e=>{e.preventDefault();if([...e.dataTransfer.types].includes('Files'))drag(true)});
 addEventListener('dragleave',e=>{if(!e.relatedTarget)drag(false)});
-addEventListener('drop',e=>{e.preventDefault();drag(false);const f=[...e.dataTransfer.files],id=current().id;if(f.length&&!T.busy[id]?.())T.drop[id]?.(f)});
+addEventListener('drop',e=>{e.preventDefault();drag(false);const f=[...e.dataTransfer.files],id=current()?.id;if(id&&f.length&&!T.busy[id]?.())T.drop[id]?.(f)});
 show();
 }

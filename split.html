@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ko"><head><meta charset="utf-8">
 <title>맹글툴</title>
-<meta name="claude:search" content="영상, 사진, 문서를 브라우저 안에서 바로 다루는 한국어 도구 모음. 영상 나누기와 합치기, 사진대지, 얼굴 가리기, 직인 배경 지우기, PDF 합치기와 나누기, 엑셀 합치기, 한글(hwpx) 합치기를 왼쪽 메뉴에서 고른다.">
+<meta name="claude:search" content="영상, 사진, 문서를 브라우저 안에서 바로 다루는 한국어 도구 모음. 영상 나누기와 합치기, 사진대지, 얼굴 가리기, 직인 배경 지우기, PDF 합치기와 나누기, 엑셀 합치기, 한글(hwpx) 합치기를 홈에서 고른다.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#ff7d6e">
 <meta name="apple-mobile-web-app-title" content="맹글툴">
@@ -45,12 +45,25 @@ nav a[aria-current]{background:var(--sheet);color:var(--hotink)}
 .pic svg,.x svg{width:24px;height:24px;fill:none;stroke:#fff;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}.x svg{stroke:currentColor;stroke-width:2.4}
 .hd{display:flex;align-items:center;gap:14px}.hd .pic{width:56px;height:56px;border-radius:17px;box-shadow:0 0 0 3px #ffffff59}.hd .pic svg{width:34px;height:34px}
 nav[hidden]{display:none}
+.bar a{display:inline-flex;align-items:center;gap:7px;min-height:48px;padding:0 10px;margin-left:-10px;border-radius:14px;color:#fff;text-decoration:none;font-size:18px;font-weight:800}
+nav button{flex:1;min-height:46px;padding:0;background:none;color:#fff;border-radius:12px;font-weight:700}nav button:hover{background:#ffffff24}
+/* 홈 */
+.home .hd .pic{display:none}
+#home section{scroll-margin-top:14px}#home section+section{margin-top:26px}#home h2{margin:0 4px 10px;font-size:19px}
+.cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.cards a{display:flex;flex-direction:column;gap:11px;padding:14px;border-radius:20px;background:var(--fill);color:var(--ink);text-decoration:none;transition:background .15s,transform .12s}
+.cards a:active{transform:scale(.98)}@media(hover:hover){.cards a:hover{background:var(--tint)}}
+.cards .pic{width:44px;height:44px;border-radius:14px}.cards .pic svg{width:27px;height:27px}
+.cards b{display:block;font-size:16.500px;line-height:1.3}.cards small{display:block;margin-top:4px;font-size:13.500px;line-height:1.4;color:var(--soft)}
+@media(max-width:759px){.cards a:last-child:nth-child(odd){grid-column:1/-1;flex-direction:row;align-items:center}}
+@media(min-width:760px){.home main{max-width:900px}#home{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:30px 12px}#home section{grid-column:span var(--n)}#home section+section{margin-top:0}
+.cards{grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:12px;grid-auto-rows:1fr}.cards a{padding:16px}}
 </style>
 <div id="side" aria-hidden="true"><div id="shade"></div><div id="panel" role="dialog" aria-label="도구 메뉴"><div class="top">맹글툴<button id="shut" class="x" aria-label="메뉴 닫기"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div><div id="links"></div></div></div>
-<main><header><div class="bar"><button id="menu" aria-label="도구 메뉴 열기" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6.5h16M4 12h16M4 17.5h16"/></svg></button>맹글툴</div>
+<main><header><div class="bar"><button id="menu" aria-label="도구 메뉴 열기" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6.5h16M4 12h16M4 17.5h16"/></svg></button><a href="#home" aria-label="맹글툴 홈으로">맹글툴</a></div>
 <div class="hd"><span class="pic" id="hpic"></span><div><h1 id="h">영상 나누기</h1><p id="sub">긴 영상을 원하는 길이로 잘라 저장합니다</p></div></div>
 <nav id="tabs" aria-label="같은 종류의 도구"></nav></header>
-<div class="sheet"><div id="vsplit">
+<div class="sheet"><div id="home" hidden></div><div id="vsplit">
 
 <style>
 #drop,#mdrop{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:216px;border-radius:22px;background:var(--tint);text-align:center;cursor:pointer;overflow:hidden}
@@ -167,6 +180,6 @@ details p{margin-bottom:10px}
 .pages{display:flex;gap:12px;overflow-x:auto;padding:4px 2px 12px;scroll-snap-type:x mandatory}.pages canvas{flex:none;width:min(100%,400px);background:#fff;box-shadow:0 3px 16px #4a203033;scroll-snap-align:center;border-radius:4px}
 .thumbs{display:flex;gap:8px;overflow-x:auto;padding:3px}.thumbs button{flex:none;width:72px;height:56px;padding:0;border-radius:10px;background:var(--fill) center/cover;outline:0 solid var(--hot)}.thumbs button[aria-pressed=true]{outline-width:3px}
 </style>
-<script src="tools/common.js?v=1798463898"></script>
-<script src="tools/menu.js?v=1798463898"></script>
+<script src="tools/common.js?v=1798681695"></script>
+<script src="tools/menu.js?v=1798681695"></script>
 </body></html>
