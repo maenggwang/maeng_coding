@@ -38,7 +38,7 @@ T.make.pdfmark=root=>{
     p.getPages().forEach((g,i)=>{const R=(g.getRotation().angle%360+360)%360,b=g.getCropBox(),W=b.width,H=b.height,vw=R%180?H:W,vh=R%180?W:H;for(const m of marks[i+1]||[]){const w=m.mm*MM,h=w*m.pic.c.height/m.pic.c.width,x=m.x*vw-w/2,y=vh-m.y*vh-h/2,[X,Y]=R===0?[x,y]:R===90?[W-y,x]:R===180?[W-x,H-y]:[y,H-x];g.drawImage(ims.get(m.pic),{x:b.x+X,y:b.y+Y,width:w,height:h,rotate:degrees(R),blendMode:BlendMode.Multiply})}});
     out.show([{name:T.base(file.name)+'_날인.pdf',label:'완성',info:total()+'곳',blob:new Blob([await p.save()],{type:'application/pdf'})}]);stat.say('찍은 PDF를 만들었습니다. 열어서 자리를 확인해 주세요.')});
   const work=el('div',{className:'tool',hidden:true},el('div',{className:'btns'},el('label',{className:'lite',style:'position:relative;display:inline-flex;align-items:center;min-height:48px;border-radius:14px;font-weight:600;overflow:hidden;cursor:pointer'},'도장·서명 그림 고르기',inp),lite('직접 서명하기',()=>{pad.hidden=!pad.hidden})),pad,thumbs,view.box,el('label',{className:'f'},el('span',{},'가로 크기 ',szt),sz),el('div',{className:'btns'},del,every),go);
-  root.append(work,box,stat,out,T.html('<details><summary>알아두실 점</summary><p>도장 그림이 없으면 직인 만들기나 배경 지우기에서 먼저 만들 수 있습니다. 흰 배경은 저절로 비칩니다.</p><p>그림을 얹는 방식이라 공인된 전자서명은 아닙니다. 기관 직인은 결재와 날인 규정에 맞게 쓰세요.</p></details>'));touched();
+  root.append(work,box,stat,out,T.html('<details><summary>알아두실 점</summary><p>도장 그림이 없으면 도장·직인 만들기나 직인 배경 지우기에서 먼저 만들 수 있습니다. 흰 배경은 저절로 비칩니다.</p><p>그림을 얹는 방식이라 공인된 전자서명은 아닙니다. 기관 직인은 결재와 날인 규정에 맞게 쓰세요.</p></details>'));touched();
 };
 
 T.make.pdfhide=root=>{

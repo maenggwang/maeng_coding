@@ -21,7 +21,7 @@ const tools=[
   icon:'<circle cx="12" cy="12" r="9.500"/><path d="M6 9h12v4H6zM9 9v4M12 9v4M15 9v4M9.500 16.800h5"/>'},
  {id:'photo',group:'사진',name:'사진 줄이기·변환',sub:'여러 장의 용량을 줄이고 HEIC를 JPG로 바꿉니다',c:O,js:['lib/fflate.js','tools/photo.js'],
   icon:'<rect x="2.500" y="2.500" width="19" height="19" rx="2.500"/><path d="M9.500 6v3.500H6M14.500 18v-3.500H18M9.500 9.500 5.500 5.500M14.500 14.500l4 4"/>'},
- {id:'seal',tab:'만들기',set:'stamp',group:'직인',name:'직인 만들기',sub:'이름을 적고 견본을 보며 도장을 만듭니다',c:S,wide:1,js:['tools/seal.js'],
+ {id:'seal',tab:'만들기',set:'stamp',group:'직인',name:'도장·직인 만들기',sub:'이름을 적고 견본을 보며 도장을 만듭니다',c:S,wide:1,js:['tools/seal.js'],
   icon:'<path d="M9 2.500h6v3c0 2-1.200 2.800-1.200 5H18a1 1 0 0 1 1 1V16H5v-4.500a1 1 0 0 1 1-1h4.200c0-2.200-1.200-3-1.200-5zM5 20.500h14"/>'},
  {id:'stamp',tab:'배경 지우기',set:'stamp',group:'직인',name:'직인 배경 지우기',sub:'종이에 찍은 도장이나 서명을 투명 이미지로 만듭니다',c:S,wide:1,js:['tools/stamp.js'],
   icon:'<path d="M7 3H5a2 2 0 0 0-2 2v2M17 3h2a2 2 0 0 1 2 2v2M7 21H5a2 2 0 0 1-2-2v-2M17 21h2a2 2 0 0 0 2-2v-2M11 3h2M11 21h2M3 11v2M21 11v2"/><circle cx="12" cy="12" r="5.200"/><path d="M12 9.500v5M10 12h4"/>'},
@@ -65,16 +65,25 @@ const current=()=>tools.find(t=>'#'+t.id===location.hash);          // 없으면
 const groups=['문서','글·계산','PDF','직인','사진','영상·소리'], of=g=>tools.filter(t=>t.group===g);
 
 $('links').innerHTML='<a href="#home" class="tohome"><span class="pic" style="--c:#d9404a"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.500 11.500 12 4l8.500 7.500M6 9.500V20h12V9.500M10 20v-5.500h4V20"/></svg></span>홈</a>'+groups.map(g=>'<h3>'+g+'</h3>'+of(g).map(t=>'<a href="#'+t.id+'">'+pic(t)+'<span>'+t.name+only(t)+'</span></a>').join('')).join('');
-$('home').innerHTML=groups.map((g,i)=>'<section id="g'+i+'" style="--n:'+(of(g).length===4?4:3)+'"><h2>'+g+'</h2><div class="cards">'+of(g).map(t=>'<a href="#'+t.id+'">'+pic(t)+'<span><b>'+t.name+only(t)+'</b><small>'+t.sub+'</small></span></a>').join('')+'</div></section>').join('');
+const card=t=>'<a href="#'+t.id+'">'+pic(t)+'<span><b>'+t.name+only(t)+'</b><small>'+t.sub+'</small></span></a>';
+$('home').innerHTML='<div id="found" hidden></div>'+groups.map((g,i)=>'<section id="g'+i+'" style="--n:'+(of(g).length===4?4:3)+'"><h2>'+g+'</h2><div class="cards">'+of(g).map(card).join('')+'</div></section>').join('');
 $('more').innerHTML=tools.filter(t=>!t.view).map(t=>'<div class="tool" id="v-'+t.id+'" hidden></div>').join('');
 
 let shown=null, homeY=0;                                            // 도구에서 뒤로 오면 홈에서 보던 자리로
 $('home').onclick=e=>{if(e.target.closest('a'))homeY=scrollY};
-for(const a of document.querySelectorAll('a[href="#home"]'))a.addEventListener('click',()=>{homeY=0;if(!current())scrollTo({top:0,behavior:'smooth'})});
+for(const a of document.querySelectorAll('a[href="#home"]'))a.addEventListener('click',()=>{homeY=0;if($('q').value){$('q').value='';search()}if(!current())scrollTo({top:0,behavior:'smooth'})});
+/* 검색: 치는 대로 맞는 도구만 보이고, 엔터를 누르면 맨 위 도구로 간다 */
+let hits=[];
+function search(){
+  const v=$('q').value.trim(),on=!!v;hits=on?T.find(tools,v):[];$('qx').hidden=!$('q').value;$('found').hidden=!on;for(const x of $('home').querySelectorAll('section'))x.hidden=on;if(!on)return;
+  const f=$('found');f.innerHTML=hits.length?'<h2>찾은 기능 '+hits.length+'개</h2><div class="cards">'+hits.map(card).join('')+'</div>':'<h2>맞는 기능이 없습니다</h2><p>다른 말로 찾아보세요. 이런 말로 찾을 수 있습니다.</p><div class="btns">'+['도장','개인정보','용량 줄이기','나이','엑셀'].map(w=>'<button type="button" class="lite">'+w+'</button>').join('')+'</div>'}
+$('q').oninput=search;$('qx').onclick=()=>{$('q').value='';search();$('q').focus()};
+$('find').onsubmit=e=>{e.preventDefault();search();if(hits[0]){$('q').blur();homeY=0;location.hash=hits[0].id}};
+$('found').onclick=e=>{const b=e.target.closest('button');if(b){$('q').value=b.textContent;search()}};
 async function show(){
   const t=current(), changed=shown!==t;shown=t;menu(false);
   for(const x of tools)$(x.view||'v-'+x.id).hidden=x!==t;
-  $('home').hidden=!!t;document.body.classList.toggle('home',!t);
+  $('home').hidden=$('find').hidden=!!t;document.body.classList.toggle('home',!t);
   if(!t){
     $('h').textContent='무엇을 맹글까요?';$('sub').textContent='설치 없이 바로 쓰는 서류, 사진, 영상 도구';document.title='맹글툴';document.body.classList.remove('wide');
     for(const a of $('links').querySelectorAll('a'))a.hash==='#home'?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current');
@@ -101,7 +110,8 @@ addEventListener('keydown',e=>{if(!$('side').classList.contains('on'))return;
   if(e.key==='Escape'){menu(false);$('menu').focus()}
   if(e.key==='Tab'){const f=[...$('panel').querySelectorAll('a,button')],i=f.indexOf(document.activeElement);if(e.shiftKey?i<=0:i===f.length-1){e.preventDefault();f[e.shiftKey?f.length-1:0].focus()}}});
 addEventListener('hashchange',show);
-$('tabs').onclick=e=>{const g=e.target.closest('[data-g]');if(g)$('g'+g.dataset.g).scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})};
+addEventListener('keydown',e=>{if(e.key==='/'&&!current()&&!/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)){e.preventDefault();$('q').focus()}});
+$('tabs').onclick=e=>{const g=e.target.closest('[data-g]');if(g&&$('q').value){$('q').value='';search()}if(g)$('g'+g.dataset.g).scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})};
 
 /* 파일을 화면 아무 데나 놓으면 지금 열린 도구가 받는다 */
 const drag=on=>document.body.classList.toggle('drag',on&&!!current()&&!T.busy[current().id]?.());

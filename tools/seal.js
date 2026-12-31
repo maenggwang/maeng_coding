@@ -9,19 +9,22 @@ T.make.seal=root=>{
   const SAMPLES={
     me:[{label:'동그라미',shape:'circle',fill:0,ring:1,font:0,tail:'인'},{label:'동그라미 한 줄',shape:'circle',fill:0,ring:1,font:1,tail:'',lines:1},{label:'타원',shape:'oval',fill:0,ring:1,font:0,tail:'',lines:1},{label:'타원 붓글씨',shape:'oval',fill:0,ring:1,font:7,tail:'',lines:1},
       {label:'동그라미 채움',shape:'circle',fill:1,ring:1,font:4,tail:'인'},{label:'타원 채움',shape:'oval',fill:1,ring:1,font:2,tail:'',lines:1},{label:'동그라미 두 줄 테두리',shape:'circle',fill:0,ring:2,font:3,tail:'印'},{label:'네모',shape:'square',fill:0,ring:1,font:1,tail:'인'}],
-    org:[{label:'기본',shape:'square',fill:0,ring:1,font:0,tail:'의인'},{label:'두 줄 테두리',shape:'square',fill:0,ring:2,font:1,tail:'의인'},{label:'굵은 고딕',shape:'square',fill:0,ring:1,font:5,tail:'직인'},{label:'바탕 채움',shape:'square',fill:1,ring:1,font:4,tail:'의인'},
-      {label:'가로쓰기',shape:'square',fill:0,ring:1,font:3,tail:'직인',dir:'h'},{label:'붓글씨',shape:'square',fill:0,ring:1,font:7,tail:'의인'}]};
+    org:[{label:'기본',shape:'square',fill:0,ring:1,font:0,tail:'인'},{label:'두 줄 테두리',shape:'square',fill:0,ring:2,font:1,tail:'인'},{label:'굵은 고딕',shape:'square',fill:0,ring:1,font:5,tail:'인'},{label:'바탕 채움',shape:'square',fill:1,ring:1,font:4,tail:'인'},
+      {label:'가로쓰기',shape:'square',fill:0,ring:1,font:3,tail:'인',dir:'h'},{label:'붓글씨',shape:'square',fill:0,ring:1,font:7,tail:'인'}]};
   const BASE={lines:0,dir:'v',color:RED,bold:0,edge:5}, EX={me:'홍길동',org:'행복상사대표'};
   const st={me:{...BASE,...SAMPLES.me[0],text:'',mm:15},org:{...BASE,...SAMPLES.org[0],text:'',mm:27}};
   let kind='me',turn=0;const s=()=>st[kind];
-  const full=(o,k=kind)=>[...((o.text||EX[k]).replace(/\s/g,'')+(o.tail||''))];
+  /* 이름 끝에 이미 의인, 직인, 印을 적었으면 덧붙이지 않는다 */
+  const full=(o,k=kind)=>{const t=(o.text||EX[k]).replace(/\s/g,'');return[...t+(/([의직]인|印)$/.test(t)?'':o.tail||'')]};
 
   /* ---------- 그리기 ---------- */
   const mc=el('canvas',{width:8,height:8}).getContext('2d',{willReadFrequently:true});
   const css=o=>{const f=FONTS[o.font];return f[1]+' 200px "'+f[0]+'","Noto Serif KR",serif'};
-  /* 글자를 줄로 나눈다. 개인 도장은 성을 앞줄에 크게, 기관은 앞줄부터 채운다 */
+  /* 글자를 줄로 나눈다. 빈칸이 적고 칸이 정사각형에 가까운 줄 수를 고른다. 남는 글자는 개인은 뒷줄, 기관은 앞줄에 둔다 */
   function split(ch,o,k){
-    const n=ch.length,L=Math.min(n,o.lines||(o.shape==='oval'?(n>4?2:1):o.shape==='circle'?(n<3?1:n>6?3:2):Math.ceil(Math.sqrt(n)))),base=Math.floor(n/L),more=n%L,out=[];
+    const n=ch.length;let L=Math.min(n,o.lines||0);
+    if(!L){if(o.shape==='oval')L=n>4?2:1;else if(n<3)L=1;else{let best=99;for(let l=2;l<=Math.min(n,6);l++){const R=Math.ceil(n/l),c=Math.abs(Math.log(R/l))+(l*R-n)/n*1.5+(l*R>n&&R<l?.05:0)+(l*R===n&&R>l?.05:0);if(c<best-1e-9){best=c;L=l}}}}
+    const base=Math.floor(n/L),more=n%L,out=[];
     for(let i=0,p=0;i<L;i++){const c=base+((k==='me'?i>=L-more:i<more)?1:0);out.push(ch.slice(p,p+c));p+=c}return out}
   function draw(o,k,px){
     const oval=o.shape==='oval',w=Math.round(oval?px*.74:px),h=px,c=el('canvas',{width:w,height:h}),x=c.getContext('2d'),W=w/2,H=h/2,e=px*o.edge/200;
@@ -29,20 +32,21 @@ T.make.seal=root=>{
     x.fillStyle=x.strokeStyle=o.color;let inn=e+px*.045;
     if(o.fill){path(px*.004);x.fill();x.globalCompositeOperation='destination-out';inn=px*.075;if(o.ring===2){x.lineWidth=e*.45;path(px*.04);x.stroke();inn=px*.095}}
     else{x.lineWidth=e;path(e/2+px*.004);x.stroke();if(o.ring===2){x.lineWidth=e*.4;path(e*1.75);x.stroke();inn=e*2+px*.04}}
-    /* 줄마다 칸을 나누고, 둥근 도장은 칸이 테두리 안에 들어오게 좁힌다 */
-    const rows=split(full(o,k),o,k),L=rows.length,A=W-inn,B=H-inn,round=o.shape!=='square',v=o.dir==='v';
-    const ky=!round?1:L===1?(v?.93:.62):.8,kx=!round?1:L===1&&v?1:.8,gap=px*.018;
+    /* 모든 글자가 같은 크기의 칸과 같은 배율을 쓴다. 글자가 적은 줄도 글자를 키우지 않고 간격만 벌린다 */
+    const rows=split(full(o,k),o,k),L=rows.length,R=Math.max(...rows.map(r=>r.length)),v=o.dir==='v',nx=v?L:R,ny=v?R:L,A=W-inn,B=H-inn;
+    let a=A,b=B;
+    if(o.shape!=='square'){/* 글자 묶음의 네 귀퉁이가 둥근 테두리에 닿는 크기 */
+      const want=(L===1?1.12:1)*nx/ny,t=Math.atan2(A,want*B),F=L===1?1.03:R>2||L>2?1.02:1.05;a=Math.min(A,A*Math.cos(t)*F);b=Math.min(B,B*Math.sin(t)*F)}
+    const gap=px*(nx*ny>9?.02:.026),cw=2*a/nx-gap,ch=2*b/ny-gap,bw=o.bold*px/320;
     x.font=css(o);x.textBaseline='alphabetic';x.textAlign='left';x.lineJoin='round';
-    rows.forEach((r,i)=>r.forEach((ch,j)=>{
-      let X0,X1,Y0,Y1;const f=(a,n)=>-1+2*a/n;
-      if(v){X1=-f(i,L);X0=-f(i+1,L);Y0=f(j,r.length);Y1=f(j+1,r.length)}else{X0=f(j,r.length);X1=f(j+1,r.length);Y0=f(i,L);Y1=f(i+1,L)}
-      Y0*=ky;Y1*=ky;X0*=kx;X1*=kx;
-      if(round){const far=Math.max(Math.abs(Y0),Math.abs(Y1)),lim=Math.sqrt(Math.max(.05,1-(far*.9)**2));if(L===1&&v){X0*=lim*.92;X1*=lim*.92}else{const m=Math.min(1,lim/Math.max(kx,.01)*1.06);X0*=m;X1*=m}}
-      X0=W+X0*A+gap/2;X1=W+X1*A-gap/2;Y0=H+Y0*B+gap/2;Y1=H+Y1*B-gap/2;
-      const m=x.measureText(ch),gw=m.actualBoundingBoxLeft+m.actualBoundingBoxRight,gh=m.actualBoundingBoxAscent+m.actualBoundingBoxDescent;if(!(gw>0&&gh>0))return;
-      const bw=o.bold*px/320;let sx=(X1-X0-bw)/gw,sy=(Y1-Y0-bw)/gh;const MAX=round&&L===1?1.35:1.75;if(sx>sy*MAX)sx=sy*MAX;if(sy>sx*MAX)sy=sx*MAX;
-      x.save();x.translate((X0+X1)/2,(Y0+Y1)/2);x.scale(sx,sy);const tx=(m.actualBoundingBoxLeft-m.actualBoundingBoxRight)/2,ty=(m.actualBoundingBoxAscent-m.actualBoundingBoxDescent)/2;
-      x.fillText(ch,tx,ty);if(bw){x.lineWidth=bw/Math.sqrt(sx*sy);x.strokeText(ch,tx,ty)}x.restore()}));
+    const size=t=>{const m=x.measureText(t);return{l:m.actualBoundingBoxLeft,r:m.actualBoundingBoxRight,u:m.actualBoundingBoxAscent,d:m.actualBoundingBoxDescent,w:m.actualBoundingBoxLeft+m.actualBoundingBoxRight,h:m.actualBoundingBoxAscent+m.actualBoundingBoxDescent}};
+    const g=rows.map(r=>r.map(size)),flat=rows.flatMap((r,i)=>r.map((t,j)=>({t,...g[i][j]}))).filter(q=>q.w>0&&q.h>0);if(!flat.length)return c;
+    const kr=flat.filter(q=>/[가-힣]/.test(q.t)),ref=kr.length?kr:flat,MW=Math.max(...ref.map(q=>q.w)),MH=Math.max(...ref.map(q=>q.h));
+    let sx=(cw-bw)/MW,sy=(ch-bw)/MH;const MAX=1.45;if(sx>sy*MAX)sx=sy*MAX;if(sy>sx*MAX)sy=sx*MAX;
+    /* 받침이 없거나 홀쭉한 글자는 조금만 키워 눈에 같은 크기로 보이게 한다 */
+    const even=(max,q,han)=>han?Math.min(1.22,max/q):Math.min(1.6,Math.max(.5,max/q));
+    rows.forEach((r,i)=>r.forEach((t,j)=>{const m=g[i][j];if(!(m.w>0&&m.h>0))return;const han=/[가-힣]/.test(t),p=-1+(2*j+1)/r.length,q=-1+(2*i+1)/L,X=W+(v?-q:p)*a,Y=H+(v?p:q)*b,fx=sx*even(MW,m.w,han),fy=sy*even(MH,m.h,han);
+      x.save();x.translate(X,Y);x.scale(fx,fy);const tx=(m.l-m.r)/2,ty=(m.u-m.d)/2;x.fillText(t,tx,ty);if(bw){x.lineWidth=bw/Math.sqrt(fx*fy);x.strokeText(t,tx,ty)}x.restore()}));
     return c;
   }
   /* ---------- 서체 불러오기 ---------- */
@@ -59,7 +63,7 @@ T.make.seal=root=>{
   const field=(t,n)=>el('div',{},el('h2',{},t),n);
   function controls(){
     const o=s(),me=kind==='me';lab.replaceChildren(me?'이름':'기관이나 직함 이름',name);name.value=o.text;name.placeholder='예: '+EX[kind];size.value=o.mm;
-    const tails=me?[['','없음'],['인','인'],['印','印']]:[['','없음'],['인','인'],['의인','의인'],['직인','직인']];
+    const tails=me?[['','없음'],['인','인'],['印','印']]:[['','없음'],['인','인'],['직인','직인']];
     panel.replaceChildren(
       field('모양',T.seg([['circle','동그라미'],['oval','타원'],['square','네모']],o.shape,v=>set('shape',v),'모양')),
       field('끝에 붙일 글자',T.seg(tails,o.tail,v=>set('tail',v),'끝에 붙일 글자')),

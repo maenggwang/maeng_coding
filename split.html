@@ -49,6 +49,8 @@ nav[hidden]{display:none}
 nav{overflow-x:auto;scrollbar-width:none}nav a{flex:1 0 auto;padding-inline:9px}.home nav{gap:0}.home nav button{flex:1 0 auto;padding:0 6px;font-size:15px}
 nav button{flex:1;min-height:46px;padding:0;background:none;color:#fff;border-radius:12px;font-weight:700}nav button:hover{background:#ffffff24}
 /* 홈 */
+#find{position:relative;margin-top:18px}#find>svg{position:absolute;left:16px;top:15px;width:22px;height:22px;fill:none;stroke:var(--soft);stroke-width:2.2;stroke-linecap:round;pointer-events:none}#q{width:100%;min-height:52px;border-radius:16px;padding:0 50px 0 48px;background:var(--sheet);color:var(--ink);text-shadow:none;font-weight:600;box-shadow:0 4px 18px #7a203030}#q::placeholder{color:var(--soft);opacity:1;font-weight:500}#qx{position:absolute;right:2px;top:2px;width:48px;padding:0;background:none;color:var(--soft);display:grid;place-items:center}.home nav{margin-top:10px}
+#found p{margin:0 4px 12px;color:var(--soft)}#found{--n:3}
 .pcb{display:inline-block;vertical-align:middle;font-style:normal;font-size:12px;font-weight:700;line-height:1.2;letter-spacing:0;padding:3px 8px;border-radius:99px;background:var(--ink);color:var(--sheet);text-shadow:none;white-space:nowrap}h1 .pcb{background:#fff;color:#c22f3b;font-size:13px}
 .home .hd .pic{display:none}
 #home section{scroll-margin-top:14px}#home section+section{margin-top:26px}#home h2{margin:0 4px 10px;font-size:19px}
@@ -64,6 +66,7 @@ nav button{flex:1;min-height:46px;padding:0;background:none;color:#fff;border-ra
 <div id="side" aria-hidden="true"><div id="shade"></div><div id="panel" role="dialog" aria-label="도구 메뉴"><div class="top">맹글툴<button id="shut" class="x" aria-label="메뉴 닫기"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div><div id="links"></div></div></div>
 <main><header><div class="bar"><button id="menu" aria-label="도구 메뉴 열기" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6.5h16M4 12h16M4 17.5h16"/></svg></button><a href="#home" aria-label="맹글툴 홈으로">맹글툴</a></div>
 <div class="hd"><span class="pic" id="hpic"></span><div><h1 id="h">영상 나누기</h1><p id="sub">긴 영상을 원하는 길이로 잘라 저장합니다</p></div></div>
+<form id="find" role="search" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.500" cy="10.500" r="6.500"/><path d="M15.500 15.500 21 21"/></svg><input id="q" type="text" enterkeyhint="search" autocomplete="off" aria-label="기능 검색" placeholder="어떤 작업을 하시나요? 예: 도장"><button id="qx" type="button" class="x" aria-label="검색어 지우기" hidden><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></form>
 <nav id="tabs" aria-label="같은 종류의 도구"></nav></header>
 <div class="sheet"><div id="home" hidden></div><div id="vsplit">
 
@@ -185,6 +188,7 @@ details p{margin-bottom:10px}
 .pages{display:flex;gap:12px;overflow-x:auto;padding:4px 2px 12px;scroll-snap-type:x mandatory}.pages canvas{flex:none;width:min(100%,400px);background:#fff;box-shadow:0 3px 16px #4a203033;scroll-snap-align:center;border-radius:4px}
 .thumbs{display:flex;gap:8px;overflow-x:auto;padding:3px}.thumbs button{flex:none;width:72px;height:56px;padding:0;border-radius:10px;background:var(--fill) center/cover;outline:0 solid var(--hot)}.thumbs button[aria-pressed=true]{outline-width:3px}
 </style>
-<script src="tools/common.js?v=1798683197"></script>
-<script src="tools/menu.js?v=1798683197"></script>
+<script src="tools/common.js?v=1798683662"></script>
+<script src="tools/search.js?v=1798683662"></script>
+<script src="tools/menu.js?v=1798683662"></script>
 </body></html>
