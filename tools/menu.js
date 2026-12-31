@@ -66,16 +66,37 @@ const groups=['문서','글·계산','PDF','직인','사진','영상·소리'], 
 
 $('links').innerHTML='<a href="#home" class="tohome"><span class="pic" style="--c:#d9404a"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.500 11.500 12 4l8.500 7.500M6 9.500V20h12V9.500M10 20v-5.500h4V20"/></svg></span>홈</a>'+groups.map(g=>'<h3>'+g+'</h3>'+of(g).map(t=>'<a href="#'+t.id+'">'+pic(t)+'<span>'+t.name+only(t)+'</span></a>').join('')).join('');
 const card=t=>'<a href="#'+t.id+'">'+pic(t)+'<span><b>'+t.name+only(t)+'</b><small>'+t.sub+'</small></span></a>';
-$('home').innerHTML='<div id="found" hidden></div>'+groups.map((g,i)=>'<section id="g'+i+'" style="--n:'+(of(g).length===4?4:3)+'"><h2>'+g+'</h2><div class="cards">'+of(g).map(card).join('')+'</div></section>').join('');
+$('home').innerHTML='<div id="found" hidden></div><section id="often"></section>'+groups.map((g,i)=>'<section id="g'+i+'" style="--n:'+(of(g).length===4?4:3)+'"><h2>'+g+'</h2><div class="cards">'+of(g).map(card).join('')+'</div></section>').join('');
 $('more').innerHTML=tools.filter(t=>!t.view).map(t=>'<div class="tool" id="v-'+t.id+'" hidden></div>').join('');
 
+/* 홈은 고른 종류만 보여 줘서 길게 내리지 않게 한다. 자주 쓰는 기능은 이 기기에서 연 횟수로 고른다 */
+/* 사용자가 꾸민 홈은 이 기기의 브라우저에만 저장된다: mine 넣은 기능, start 시작 화면, slim 이름만 보기 */
+const saved=k=>{try{return JSON.parse(T.keep(k))||{}}catch{return{}}};
+const conf={mine:null,start:'often',slim:false,...saved('home')};if(!Array.isArray(conf.mine))conf.mine=null;
+const keep=()=>T.keep('home',JSON.stringify(conf)), kinds=[['often','내 홈'],...groups.map((g,i)=>[String(i),g]),['all','전체']];if(!kinds.some(k=>k[0]===conf.start))conf.start='often';
+let kind=conf.start, editing=false;
+const mine=()=>{if(conf.mine)return conf.mine.map(id=>tools.find(t=>t.id===id)).filter(Boolean);const u=saved('uses'),base=['fill','mask','seal','pdf','photo','split'],n=t=>+u[t.id]||0,b=t=>{const i=base.indexOf(t.id);return i<0?99:i};return[...tools].sort((x,y)=>n(y)-n(x)||b(x)-b(y)).slice(0,6)};
+function often(){
+  document.body.classList.toggle('slim',!!conf.slim);const box=$('often'),el=T.el;if(editing){edit(box);return}
+  const a=mine();box.innerHTML='<div class="hrow"><h2>'+(conf.mine?'내 홈':'자주 쓰는 기능')+'</h2><button type="button" class="lite">홈 꾸미기</button></div><div class="cards">'+a.map(card).join('')+'</div>'+(a.length?'':'<p class="hint">넣은 기능이 없습니다. 홈 꾸미기에서 골라 주세요.</p>');
+  box.querySelector('.hrow button').onclick=()=>{editing=true;often();scrollTo(0,0)}}
+function edit(box){
+  const el=T.el,items=mine(),save=()=>{conf.mine=items.map(t=>t.id);keep()},done=el('button',{type:'button',className:'big',onclick:()=>{editing=false;often();scrollTo(0,0)}},'다 꾸몄어요');
+  const list=T.list({items:()=>items,name:t=>t.name,info:t=>t.group,on:()=>{save();draw()}}),more=el('div'),none=el('p',{className:'hint'},'아래에서 넣을 기능을 눌러 주세요');
+  const start=el('select',{id:'home-start','aria-label':'처음 열 때 보일 화면',onchange:()=>{conf.start=start.value;keep()}},kinds.map(([k,n])=>el('option',{value:k,selected:k===conf.start},n)));
+  function draw(){list.draw();none.hidden=items.length>0;more.replaceChildren(...groups.map(g=>{const a=of(g).filter(t=>!items.includes(t));return a.length?el('div',{style:'margin-top:12px'},el('p',{className:'gname'},g),el('div',{className:'btns'},a.map(t=>el('button',{type:'button',className:'lite',onclick:()=>{items.push(t);save();draw()}},'+ '+t.name)))):''}).filter(Boolean))}
+  box.replaceChildren(el('div',{className:'tool'},el('div',{className:'hrow'},el('h2',{},'홈 꾸미기'),el('button',{type:'button',className:'lite',onclick:()=>{Object.assign(conf,{mine:null,start:'often',slim:false});keep();T.keep('uses','{}');often()}},'처음 상태로')),
+    el('div',{},el('h2',{},'내 홈에 둘 기능'),list,none),el('div',{},el('h2',{},'더 넣기'),more),
+    el('label',{className:'f'},'처음 열 때 보일 화면',start),el('div',{},el('h2',{},'보기 방식'),T.seg([[false,'설명 함께'],[true,'이름만']],!!conf.slim,v=>{conf.slim=v;keep();document.body.classList.toggle('slim',v)},'보기 방식')),
+    done,el('p',{className:'hint'},'바꾸는 대로 이 기기의 이 브라우저에 저장됩니다.')));draw()}
+function pickKind(k){if(k!==undefined)kind=k;const q=!!$('q').value.trim();$('often').hidden=q||kind!=='often';groups.forEach((g,i)=>$('g'+i).hidden=q||!(kind==='all'||kind===String(i)));for(const b of $('tabs').querySelectorAll('[data-g]'))b.setAttribute('aria-pressed',!q&&b.dataset.g===kind)}
 let shown=null, homeY=0;                                            // 도구에서 뒤로 오면 홈에서 보던 자리로
 $('home').onclick=e=>{if(e.target.closest('a'))homeY=scrollY};
-for(const a of document.querySelectorAll('a[href="#home"]'))a.addEventListener('click',()=>{homeY=0;if($('q').value){$('q').value='';search()}if(!current())scrollTo({top:0,behavior:'smooth'})});
+for(const a of document.querySelectorAll('a[href="#home"]'))a.addEventListener('click',()=>{homeY=0;if(editing){editing=false;often()}pickKind(conf.start);if($('q').value){$('q').value='';search()}if(!current())scrollTo({top:0,behavior:'smooth'})});
 /* 검색: 치는 대로 맞는 도구만 보이고, 엔터를 누르면 맨 위 도구로 간다 */
 let hits=[];
 function search(){
-  const v=$('q').value.trim(),on=!!v;hits=on?T.find(tools,v):[];$('qx').hidden=!$('q').value;$('found').hidden=!on;for(const x of $('home').querySelectorAll('section'))x.hidden=on;if(!on)return;
+  const v=$('q').value.trim(),on=!!v;hits=on?T.find(tools,v):[];$('qx').hidden=!$('q').value;$('found').hidden=!on;pickKind();if(!on)return;
   const f=$('found');f.innerHTML=hits.length?'<h2>찾은 기능 '+hits.length+'개</h2><div class="cards">'+hits.map(card).join('')+'</div>':'<h2>맞는 기능이 없습니다</h2><p>다른 말로 찾아보세요. 이런 말로 찾을 수 있습니다.</p><div class="btns">'+['도장','개인정보','용량 줄이기','나이','엑셀'].map(w=>'<button type="button" class="lite">'+w+'</button>').join('')+'</div>'}
 $('q').oninput=search;$('qx').onclick=()=>{$('q').value='';search();$('q').focus()};
 $('find').onsubmit=e=>{e.preventDefault();search();if(hits[0]){$('q').blur();homeY=0;location.hash=hits[0].id}};
@@ -87,10 +108,11 @@ async function show(){
   if(!t){
     $('h').textContent='무엇을 맹글까요?';$('sub').textContent='설치 없이 바로 쓰는 서류, 사진, 영상 도구';document.title='맹글툴';document.body.classList.remove('wide');
     for(const a of $('links').querySelectorAll('a'))a.hash==='#home'?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current');
-    $('tabs').hidden=false;$('tabs').setAttribute('aria-label','종류로 바로 가기');$('tabs').innerHTML=groups.map((g,i)=>'<button type="button" data-g="'+i+'">'+g+'</button>').join('');
+    $('tabs').hidden=false;$('tabs').setAttribute('aria-label','종류 고르기');$('tabs').innerHTML=kinds.map(([k,g])=>'<button type="button" data-g="'+k+'">'+g+'</button>').join('');$('tabs').scrollLeft=0;often();pickKind();
     if(changed)scrollTo(0,homeY);return;
   }
   $('tabs').setAttribute('aria-label','같은 종류의 도구');$('h').innerHTML=t.name+only(t);$('sub').textContent=t.sub;document.title=t.name+' - 맹글툴';$('hpic').style.setProperty('--c',t.c);$('hpic').innerHTML=pic(t).replace(/^<span[^>]*>|<\/span>$/g,'');
+  if(changed){const u=saved('uses');u[t.id]=(+u[t.id]||0)+1;T.keep('uses',JSON.stringify(u))}
   document.body.classList.toggle('wide',!!t.wide);
   for(const a of $('links').querySelectorAll('a'))a.hash==='#'+t.id?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current');
   const set=t.set?tools.filter(x=>x.set===t.set):[];$('tabs').hidden=!set.length;
@@ -111,7 +133,7 @@ addEventListener('keydown',e=>{if(!$('side').classList.contains('on'))return;
   if(e.key==='Tab'){const f=[...$('panel').querySelectorAll('a,button')],i=f.indexOf(document.activeElement);if(e.shiftKey?i<=0:i===f.length-1){e.preventDefault();f[e.shiftKey?f.length-1:0].focus()}}});
 addEventListener('hashchange',show);
 addEventListener('keydown',e=>{if(e.key==='/'&&!current()&&!/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)){e.preventDefault();$('q').focus()}});
-$('tabs').onclick=e=>{const g=e.target.closest('[data-g]');if(g&&$('q').value){$('q').value='';search()}if(g)$('g'+g.dataset.g).scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})};
+$('tabs').onclick=e=>{const g=e.target.closest('[data-g]');if(!g)return;$('q').value='';kind=g.dataset.g;if(editing){editing=false;often()}search();homeY=0;scrollTo(0,0)};
 
 /* 파일을 화면 아무 데나 놓으면 지금 열린 도구가 받는다 */
 const drag=on=>document.body.classList.toggle('drag',on&&!!current()&&!T.busy[current().id]?.());
